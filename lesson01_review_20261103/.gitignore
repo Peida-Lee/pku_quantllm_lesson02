@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv*/
+mplconfig/
+test_artifacts/
+sources/*.pdf
+sources/*.pptx
+sources/*extracted*
+**/trades.csv.gz
+**/orders.csv.gz
+**/holdings.csv.gz

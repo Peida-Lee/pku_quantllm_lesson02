@@ -1,0 +1,257 @@
+{
+  "id": "evo_g01_04",
+  "weights": [
+    1,
+    0,
+    0,
+    0,
+    4,
+    0,
+    0,
+    0
+  ],
+  "generation": 1,
+  "arm": "evolution",
+  "parents": [
+    "seed_00"
+  ],
+  "operator": "add",
+  "formula": "(1*rank(reversal_w005)+4*rank(liquidity_w020))/5",
+  "status": "complete",
+  "periods": {
+    "train_2021_2022": {
+      "rank_ic": {
+        "n": 479,
+        "mean": -0.06198879529872083,
+        "lag": 5,
+        "se": 0.011290317840137253,
+        "t": -5.4904384603194885,
+        "p_raw": 4.009371716991615e-08,
+        "ci95_low": -0.0841174116393999,
+        "ci95_high": -0.03986017895804177
+      },
+      "execution": {
+        "metrics": {
+          "total_return": -0.0200133782695755,
+          "annual_return": -0.01044919375322384,
+          "annual_vol": 0.2597659279575118,
+          "sharpe": 0.08973352549032192,
+          "max_drawdown": -0.39992280459847096,
+          "days": 485,
+          "final_nav": 979986621.7304245,
+          "costs": 190797866.05490714,
+          "annual_two_sided_turnover": 66.85972782146607,
+          "mean_invested": 0.9277472398181679,
+          "trades": 27575,
+          "writeoff_loss": 0.0,
+          "max_stale_fraction": 0.0
+        },
+        "blocked": {
+          "slipped_price_outside_daily_range_posthoc_audit": 2722,
+          "factor_jump_posthoc_action_audit": 11353,
+          "below_lot_or_budget": 22694,
+          "unknown_ST_rounded_5pct_upper_guard": 122,
+          "conservative_open_move_guard": 112,
+          "theoretical_upper_limit": 23,
+          "unknown_ST_rounded_5pct_lower_guard": 59,
+          "daily_capacity_exhausted_or_tiny_order": 24,
+          "no_daily_turnover_posthoc_audit": 21,
+          "no_longer_finite_score_or_filter": 8,
+          "no_longer_signal_eligible": 23,
+          "theoretical_lower_limit": 7,
+          "tick_fill_at_unknown_ST_upper_guard": 1,
+          "tick_fill_at_unknown_ST_lower_guard": 2
+        },
+        "terminal": {
+          "requested": true,
+          "date": "2022-12-30",
+          "residual_positions": 0,
+          "residual_value": 0.0,
+          "fully_liquidated": true,
+          "blocked_reasons": {},
+          "synthetic_fractional_share_equivalents_possible": true,
+          "wind_down_start": "2022-12-05",
+          "wind_down_days_requested": 20,
+          "wind_down_days": 20,
+          "wind_down_rejections": {
+            "partial_capacity_remaining": 110,
+            "factor_jump_posthoc_action_audit": 62,
+            "slipped_price_outside_daily_range_posthoc_audit": 10
+          },
+          "model_position_zero": true,
+          "fully_exited_by_trades": true,
+          "writeoff_loss": 0.0,
+          "fully_liquidated_semantics": "compatibility field: zero remaining synthetic model positions, possibly after write-off; use fully_exited_by_trades for exit claims",
+          "liquidation_attempt_days": 20,
+          "wind_down_schedule_basis": "last N source trading dates in the declared interval, preplanned calendar only; no future price or turnover selection"
+        },
+        "execution_diagnostics": {
+          "source": "provided zip daily matrices only",
+          "historical_st_known_observations": 0,
+          "historical_st_unknown_observations": 2211589,
+          "historical_st_known_symbols": 0,
+          "historical_st_status": "unavailable",
+          "official_price_limits": "unavailable; only board-based theoretical prices",
+          "st_policy": "price_proxy",
+          "proxy_excluded_observations": 45236,
+          "proxy_excluded_symbols": 489,
+          "proxy_cannot_establish_non_st": true,
+          "board_counts": {
+            "main": 3379,
+            "growth": 1451,
+            "star": 621,
+            "unknown": 0
+          },
+          "universe": "all_a",
+          "corporate_actions": "synthetic total-return adjusted units; action-day orders rejected; not a physical settlement ledger",
+          "execution_model": "daily_conservative",
+          "engine_version": "4.0.0",
+          "target_timing": "previous-close NAV and price; no opening-price sizing",
+          "posthoc_audits": [
+            "current daily amount cap",
+            "current OHLC rejection",
+            "current factor-jump rejection"
+          ],
+          "posthoc_not_opening_information": true,
+          "opening_liquidity_verified": false,
+          "max_realized_daily_participation": 0.010000000000000002,
+          "max_combined_capacity_excess": 4.656612873077393e-10,
+          "requested_notional_capacity_clipped": 41957311157.08866,
+          "filled_order_types": {
+            "partial": 21035,
+            "full": 6540
+          },
+          "tick_slippage": "buy ceil/sell floor to 0.01; expense equals tick fill minus raw open",
+          "ledger_notional_definition": "notional=raw-open reference amount; execution_notional=tick fill amount; fees and capacities use execution_notional",
+          "turnover_definition": "sum of execution_notional divided by opening NAV; includes both buy and sell sides",
+          "pending_buy_policy": "frozen targets; require previous-close base eligibility AND finite current score/filter; no reranking until rebalance",
+          "max_actual_positions": 164,
+          "top_n_is_target_not_hard_holding_cap": true,
+          "unknown_main_board_ST_guard": "rounded hypothetical 5% guards, not official ST labels"
+        }
+      }
+    },
+    "validation_2023_2024": {
+      "rank_ic": {
+        "n": 478,
+        "mean": -0.0609264700468467,
+        "lag": 5,
+        "se": 0.013816110454174918,
+        "t": -4.40981347456122,
+        "p_raw": 1.0345969407763835e-05,
+        "ci95_low": -0.08800554894345686,
+        "ci95_high": -0.03384739115023653
+      },
+      "execution": {
+        "metrics": {
+          "total_return": -0.01874645570948208,
+          "annual_return": -0.009804815171885917,
+          "annual_vol": 0.2869890410847985,
+          "sharpe": 0.1078446040148938,
+          "max_drawdown": -0.45672941917618437,
+          "days": 484,
+          "final_nav": 981253544.2905179,
+          "costs": 156761323.63973892,
+          "annual_two_sided_turnover": 70.83474980340515,
+          "mean_invested": 0.9342190615253373,
+          "trades": 32473,
+          "writeoff_loss": 0.0,
+          "max_stale_fraction": 0.0
+        },
+        "blocked": {
+          "factor_jump_posthoc_action_audit": 296,
+          "unknown_ST_rounded_5pct_upper_guard": 221,
+          "slipped_price_outside_daily_range_posthoc_audit": 2978,
+          "below_lot_or_budget": 26567,
+          "theoretical_upper_limit": 71,
+          "conservative_open_move_guard": 205,
+          "no_daily_turnover_posthoc_audit": 50,
+          "no_longer_finite_score_or_filter": 14,
+          "no_longer_signal_eligible": 46,
+          "daily_capacity_exhausted_or_tiny_order": 17,
+          "unknown_ST_rounded_5pct_lower_guard": 111,
+          "theoretical_lower_limit": 16,
+          "tick_fill_at_unknown_ST_upper_guard": 2,
+          "tick_fill_at_unknown_ST_lower_guard": 3
+        },
+        "terminal": {
+          "requested": true,
+          "date": "2024-12-31",
+          "residual_positions": 0,
+          "residual_value": 0.0,
+          "fully_liquidated": true,
+          "blocked_reasons": {},
+          "synthetic_fractional_share_equivalents_possible": true,
+          "wind_down_start": "2024-12-04",
+          "wind_down_days_requested": 20,
+          "wind_down_days": 20,
+          "wind_down_rejections": {
+            "partial_capacity_remaining": 32,
+            "slipped_price_outside_daily_range_posthoc_audit": 4,
+            "factor_jump_posthoc_action_audit": 1
+          },
+          "model_position_zero": true,
+          "fully_exited_by_trades": true,
+          "writeoff_loss": 0.0,
+          "fully_liquidated_semantics": "compatibility field: zero remaining synthetic model positions, possibly after write-off; use fully_exited_by_trades for exit claims",
+          "liquidation_attempt_days": 20,
+          "wind_down_schedule_basis": "last N source trading dates in the declared interval, preplanned calendar only; no future price or turnover selection"
+        },
+        "execution_diagnostics": {
+          "source": "provided zip daily matrices only",
+          "historical_st_known_observations": 0,
+          "historical_st_unknown_observations": 2448053,
+          "historical_st_known_symbols": 0,
+          "historical_st_status": "unavailable",
+          "official_price_limits": "unavailable; only board-based theoretical prices",
+          "st_policy": "price_proxy",
+          "proxy_excluded_observations": 51343,
+          "proxy_excluded_symbols": 680,
+          "proxy_cannot_establish_non_st": true,
+          "board_counts": {
+            "main": 3379,
+            "growth": 1451,
+            "star": 621,
+            "unknown": 0
+          },
+          "universe": "all_a",
+          "corporate_actions": "synthetic total-return adjusted units; action-day orders rejected; not a physical settlement ledger",
+          "execution_model": "daily_conservative",
+          "engine_version": "4.0.0",
+          "target_timing": "previous-close NAV and price; no opening-price sizing",
+          "posthoc_audits": [
+            "current daily amount cap",
+            "current OHLC rejection",
+            "current factor-jump rejection"
+          ],
+          "posthoc_not_opening_information": true,
+          "opening_liquidity_verified": false,
+          "max_realized_daily_participation": 0.01,
+          "max_combined_capacity_excess": 0.0,
+          "requested_notional_capacity_clipped": 49947447441.65552,
+          "filled_order_types": {
+            "partial": 25655,
+            "full": 6818
+          },
+          "tick_slippage": "buy ceil/sell floor to 0.01; expense equals tick fill minus raw open",
+          "ledger_notional_definition": "notional=raw-open reference amount; execution_notional=tick fill amount; fees and capacities use execution_notional",
+          "turnover_definition": "sum of execution_notional divided by opening NAV; includes both buy and sell sides",
+          "pending_buy_policy": "frozen targets; require previous-close base eligibility AND finite current score/filter; no reranking until rebalance",
+          "max_actual_positions": 167,
+          "top_n_is_target_not_hard_holding_cap": true,
+          "unknown_main_board_ST_guard": "rounded hypothetical 5% guards, not official ST labels"
+        }
+      }
+    }
+  },
+  "fitness": -0.14863118409777026,
+  "elapsed_seconds": 10.418545399792492,
+  "accepted": false,
+  "rejection_reasons": [
+    "fitness_gain_below_0.02",
+    "train_2021_2022:nonpositive_rank_ic",
+    "validation_2023_2024:nonpositive_rank_ic"
+  ],
+  "max_sample_abs_correlation": 0.9706895630569338,
+  "parent_fitness": -0.06686926289708707
+}

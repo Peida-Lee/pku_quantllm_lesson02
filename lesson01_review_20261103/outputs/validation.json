@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "test_methods": 6,
+  "literal_input_expected_pairs": 7,
+  "replay_checked_pairs": 7,
+  "requirements_source": "lecture PDF physical page 36",
+  "failures": 0,
+  "errors": 0
+}

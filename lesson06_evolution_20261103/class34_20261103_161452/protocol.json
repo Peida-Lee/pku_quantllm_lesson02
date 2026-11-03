@@ -1,0 +1,523 @@
+{
+  "frozen_at": "2026-11-03T16:14:52.946351+08:00",
+  "timezone": "Asia/Shanghai",
+  "source": {
+    "path": "D:\\quant\\feathers.zip",
+    "size": 159096263,
+    "sha256": "5766950f2a105244867b842709cf4bad890e4e11df0eebeeaa4fec42dc05803d"
+  },
+  "course_issue": "https://github.com/aslan9/pku_quantllm/issues/10",
+  "teacher_attachment_status": "downloaded_and_all_48_slides_read",
+  "controller": "deterministic_feedback_controller_designed_and_reviewed_by_Codex",
+  "online_external_LLM_calls": 0,
+  "seed": 20261103,
+  "generations": 4,
+  "children_per_generation": 6,
+  "random_new_candidates": 24,
+  "shared_seed_evaluations": 8,
+  "development": {
+    "train_2021_2022": [
+      "2021-01-04",
+      "2022-12-30"
+    ],
+    "validation_2023_2024": [
+      "2023-01-03",
+      "2024-12-31"
+    ]
+  },
+  "historical_review": {
+    "history_2025": [
+      "2025-01-02",
+      "2025-12-31"
+    ],
+    "history_2026": [
+      "2026-01-05",
+      "2026-10-16"
+    ]
+  },
+  "historical_role": "previously_observed_history; temporal code isolation, not independent confirmation",
+  "fitness": "min(train_net_Sharpe,validation_net_Sharpe)-0.5*worst_abs_drawdown-0.01*(components-1)",
+  "promotion": "fitness >= parent+0.02; both RankIC means positive; no writeoff; residual<=1% NAV; sampled abs correlation<=0.995",
+  "search_space": "nonnegative integer-weight combinations of eight fixed signed rank factors; <=3 components; canonical proportional weights deduplicated",
+  "factor_specs": {
+    "reversal_w005": {
+      "id": "reversal_w005",
+      "name": "5日收盘收益反转",
+      "idea_id": "reversal",
+      "family": "reversal",
+      "window": 5,
+      "min_history": 6,
+      "required_history_rows": 6,
+      "direction": -1,
+      "raw_formula": "C[t]/C[t-w]-1",
+      "formula": "-(C[t]/C[t-w]-1)",
+      "required_fields": [
+        "close",
+        "cumadj"
+      ],
+      "parameterization": {
+        "window": 5
+      },
+      "validity": "每个所需原语在截至t的完整尾随窗口有效；所有分母严格正，相关/波动比要求正方差；输出有限。",
+      "signal_timing": "known after close t; first execution opportunity is t+1",
+      "boundaries": [
+        "仅原包七矩阵；amt按人民币元解释是未经外部核实的单位假设。",
+        "使用原始价格×正累计复权比例的合成总回报价格；不等于可交收股数或现金分红。",
+        "截至t收盘计算，最早t+1执行；无历史ST真值、官方限价、竞价深度证明。",
+        "缺失、不正价格/复权因子、负成交额/笔数不填零；滚动窗口必须完整有效。",
+        "方向为探索前固定假设，不保证收益；参数规格和相关因子不等于独立idea。"
+      ],
+      "counting_note": "这是一个预先规定参数规格；同族窗口不算独立经济idea，未将相同窗口正反方向重复计数。"
+    },
+    "momentum_w020": {
+      "id": "momentum_w020",
+      "name": "20日收盘动量",
+      "idea_id": "momentum",
+      "family": "momentum",
+      "window": 20,
+      "min_history": 21,
+      "required_history_rows": 21,
+      "direction": 1,
+      "raw_formula": "C[t]/C[t-w]-1",
+      "formula": "(C[t]/C[t-w]-1)",
+      "required_fields": [
+        "close",
+        "cumadj"
+      ],
+      "parameterization": {
+        "window": 20
+      },
+      "validity": "每个所需原语在截至t的完整尾随窗口有效；所有分母严格正，相关/波动比要求正方差；输出有限。",
+      "signal_timing": "known after close t; first execution opportunity is t+1",
+      "boundaries": [
+        "仅原包七矩阵；amt按人民币元解释是未经外部核实的单位假设。",
+        "使用原始价格×正累计复权比例的合成总回报价格；不等于可交收股数或现金分红。",
+        "截至t收盘计算，最早t+1执行；无历史ST真值、官方限价、竞价深度证明。",
+        "缺失、不正价格/复权因子、负成交额/笔数不填零；滚动窗口必须完整有效。",
+        "方向为探索前固定假设，不保证收益；参数规格和相关因子不等于独立idea。"
+      ],
+      "counting_note": "这是一个预先规定参数规格；同族窗口不算独立经济idea，未将相同窗口正反方向重复计数。"
+    },
+    "momentum_skip5_w060": {
+      "id": "momentum_skip5_w060",
+      "name": "60日跳过5日动量",
+      "idea_id": "momentum_skip5",
+      "family": "momentum",
+      "window": 60,
+      "min_history": 66,
+      "required_history_rows": 66,
+      "direction": 1,
+      "raw_formula": "C[t-5]/C[t-w-5]-1",
+      "formula": "(C[t-5]/C[t-w-5]-1)",
+      "required_fields": [
+        "close",
+        "cumadj"
+      ],
+      "parameterization": {
+        "window": 60,
+        "skip": 5
+      },
+      "validity": "每个所需原语在截至t的完整尾随窗口有效；所有分母严格正，相关/波动比要求正方差；输出有限。",
+      "signal_timing": "known after close t; first execution opportunity is t+1",
+      "boundaries": [
+        "仅原包七矩阵；amt按人民币元解释是未经外部核实的单位假设。",
+        "使用原始价格×正累计复权比例的合成总回报价格；不等于可交收股数或现金分红。",
+        "截至t收盘计算，最早t+1执行；无历史ST真值、官方限价、竞价深度证明。",
+        "缺失、不正价格/复权因子、负成交额/笔数不填零；滚动窗口必须完整有效。",
+        "方向为探索前固定假设，不保证收益；参数规格和相关因子不等于独立idea。"
+      ],
+      "counting_note": "这是一个预先规定参数规格；同族窗口不算独立经济idea，未将相同窗口正反方向重复计数。"
+    },
+    "lowvol_w020": {
+      "id": "lowvol_w020",
+      "name": "20日低收益波动",
+      "idea_id": "lowvol",
+      "family": "risk",
+      "window": 20,
+      "min_history": 21,
+      "required_history_rows": 21,
+      "direction": -1,
+      "raw_formula": "std_w(r,ddof=1)",
+      "formula": "-(std_w(r,ddof=1))",
+      "required_fields": [
+        "close",
+        "cumadj"
+      ],
+      "parameterization": {
+        "window": 20
+      },
+      "validity": "每个所需原语在截至t的完整尾随窗口有效；所有分母严格正，相关/波动比要求正方差；输出有限。",
+      "signal_timing": "known after close t; first execution opportunity is t+1",
+      "boundaries": [
+        "仅原包七矩阵；amt按人民币元解释是未经外部核实的单位假设。",
+        "使用原始价格×正累计复权比例的合成总回报价格；不等于可交收股数或现金分红。",
+        "截至t收盘计算，最早t+1执行；无历史ST真值、官方限价、竞价深度证明。",
+        "缺失、不正价格/复权因子、负成交额/笔数不填零；滚动窗口必须完整有效。",
+        "方向为探索前固定假设，不保证收益；参数规格和相关因子不等于独立idea。"
+      ],
+      "counting_note": "这是一个预先规定参数规格；同族窗口不算独立经济idea，未将相同窗口正反方向重复计数。"
+    },
+    "liquidity_w020": {
+      "id": "liquidity_w020",
+      "name": "20日高平均成交额",
+      "idea_id": "liquidity",
+      "family": "liquidity",
+      "window": 20,
+      "min_history": 20,
+      "required_history_rows": 20,
+      "direction": 1,
+      "raw_formula": "log1p(mean_w(A))",
+      "formula": "(log1p(mean_w(A)))",
+      "required_fields": [
+        "amt"
+      ],
+      "parameterization": {
+        "window": 20
+      },
+      "validity": "每个所需原语在截至t的完整尾随窗口有效；所有分母严格正，相关/波动比要求正方差；输出有限。",
+      "signal_timing": "known after close t; first execution opportunity is t+1",
+      "boundaries": [
+        "仅原包七矩阵；amt按人民币元解释是未经外部核实的单位假设。",
+        "使用原始价格×正累计复权比例的合成总回报价格；不等于可交收股数或现金分红。",
+        "截至t收盘计算，最早t+1执行；无历史ST真值、官方限价、竞价深度证明。",
+        "缺失、不正价格/复权因子、负成交额/笔数不填零；滚动窗口必须完整有效。",
+        "方向为探索前固定假设，不保证收益；参数规格和相关因子不等于独立idea。"
+      ],
+      "counting_note": "这是一个预先规定参数规格；同族窗口不算独立经济idea，未将相同窗口正反方向重复计数。"
+    },
+    "lowrange_w020": {
+      "id": "lowrange_w020",
+      "name": "20日低日内振幅",
+      "idea_id": "lowrange",
+      "family": "risk",
+      "window": 20,
+      "min_history": 20,
+      "required_history_rows": 20,
+      "direction": -1,
+      "raw_formula": "mean_w((H-L)/C)",
+      "formula": "-(mean_w((H-L)/C))",
+      "required_fields": [
+        "high",
+        "low",
+        "close",
+        "cumadj"
+      ],
+      "parameterization": {
+        "window": 20
+      },
+      "validity": "每个所需原语在截至t的完整尾随窗口有效；所有分母严格正，相关/波动比要求正方差；输出有限。",
+      "signal_timing": "known after close t; first execution opportunity is t+1",
+      "boundaries": [
+        "仅原包七矩阵；amt按人民币元解释是未经外部核实的单位假设。",
+        "使用原始价格×正累计复权比例的合成总回报价格；不等于可交收股数或现金分红。",
+        "截至t收盘计算，最早t+1执行；无历史ST真值、官方限价、竞价深度证明。",
+        "缺失、不正价格/复权因子、负成交额/笔数不填零；滚动窗口必须完整有效。",
+        "方向为探索前固定假设，不保证收益；参数规格和相关因子不等于独立idea。"
+      ],
+      "counting_note": "这是一个预先规定参数规格；同族窗口不算独立经济idea，未将相同窗口正反方向重复计数。"
+    },
+    "amihud_w020": {
+      "id": "amihud_w020",
+      "name": "20日低单位金额价格冲击代理",
+      "idea_id": "amihud",
+      "family": "liquidity",
+      "window": 20,
+      "min_history": 21,
+      "required_history_rows": 21,
+      "direction": -1,
+      "raw_formula": "mean_w(abs(r)/(A/1e8))",
+      "formula": "-(mean_w(abs(r)/(A/1e8)))",
+      "required_fields": [
+        "close",
+        "amt",
+        "cumadj"
+      ],
+      "parameterization": {
+        "window": 20
+      },
+      "validity": "每个所需原语在截至t的完整尾随窗口有效；所有分母严格正，相关/波动比要求正方差；输出有限。",
+      "signal_timing": "known after close t; first execution opportunity is t+1",
+      "boundaries": [
+        "仅原包七矩阵；amt按人民币元解释是未经外部核实的单位假设。",
+        "使用原始价格×正累计复权比例的合成总回报价格；不等于可交收股数或现金分红。",
+        "截至t收盘计算，最早t+1执行；无历史ST真值、官方限价、竞价深度证明。",
+        "缺失、不正价格/复权因子、负成交额/笔数不填零；滚动窗口必须完整有效。",
+        "方向为探索前固定假设，不保证收益；参数规格和相关因子不等于独立idea。"
+      ],
+      "counting_note": "这是一个预先规定参数规格；同族窗口不算独立经济idea，未将相同窗口正反方向重复计数。"
+    },
+    "return_amount_corr_w020": {
+      "id": "return_amount_corr_w020",
+      "name": "20日低收益成交额相关",
+      "idea_id": "return_amount_corr",
+      "family": "price_amount",
+      "window": 20,
+      "min_history": 21,
+      "required_history_rows": 21,
+      "direction": -1,
+      "raw_formula": "corr_w(r,log1p(A))",
+      "formula": "-(corr_w(r,log1p(A)))",
+      "required_fields": [
+        "close",
+        "amt",
+        "cumadj"
+      ],
+      "parameterization": {
+        "window": 20
+      },
+      "validity": "每个所需原语在截至t的完整尾随窗口有效；所有分母严格正，相关/波动比要求正方差；输出有限。",
+      "signal_timing": "known after close t; first execution opportunity is t+1",
+      "boundaries": [
+        "仅原包七矩阵；amt按人民币元解释是未经外部核实的单位假设。",
+        "使用原始价格×正累计复权比例的合成总回报价格；不等于可交收股数或现金分红。",
+        "截至t收盘计算，最早t+1执行；无历史ST真值、官方限价、竞价深度证明。",
+        "缺失、不正价格/复权因子、负成交额/笔数不填零；滚动窗口必须完整有效。",
+        "方向为探索前固定假设，不保证收益；参数规格和相关因子不等于独立idea。"
+      ],
+      "counting_note": "这是一个预先规定参数规格；同族窗口不算独立经济idea，未将相同窗口正反方向重复计数。"
+    }
+  },
+  "base_execution": {
+    "start": "2021-01-04",
+    "end": "2024-12-31",
+    "capital": 1000000000.0,
+    "top_n": 100,
+    "rebalance": "weekly",
+    "min_history": 120,
+    "min_price": 2.0,
+    "min_avg_amount": 20000000.0,
+    "min_active_days20": 18,
+    "commission": 0.0001,
+    "min_commission": 5.0,
+    "slippage": 0.0005,
+    "cash_buffer": 0.01,
+    "max_participation": 0.01,
+    "open_guard": 0.048,
+    "writeoff_missing_days": 20,
+    "execution_model": "daily_conservative",
+    "st_policy": "price_proxy",
+    "universe": "all_a",
+    "liquidity_top_n": 0,
+    "risk_proxy_window": 20,
+    "max_daily_participation": 0.01,
+    "liquidate_end": true,
+    "wind_down_days": 20
+  },
+  "scenarios": {
+    "base": [
+      1.0,
+      0.01
+    ],
+    "double_cost": [
+      2.0,
+      0.01
+    ],
+    "capacity_0p1pct": [
+      1.0,
+      0.001
+    ]
+  },
+  "HAC": "Bartlett lag5; finite-n correction; original source-date gaps preserved; normal approximation; raw P only",
+  "failure_policy": "record error, reject candidate, continue remaining queue",
+  "resource_policy": {
+    "platform": "nt",
+    "numeric_threads": 1,
+    "candidate_workers": 4,
+    "cpu_sets": [
+      {
+        "logical": 0,
+        "core": 0,
+        "efficiency": 1,
+        "group": 0
+      },
+      {
+        "logical": 1,
+        "core": 0,
+        "efficiency": 1,
+        "group": 0
+      },
+      {
+        "logical": 2,
+        "core": 2,
+        "efficiency": 1,
+        "group": 0
+      },
+      {
+        "logical": 3,
+        "core": 2,
+        "efficiency": 1,
+        "group": 0
+      },
+      {
+        "logical": 4,
+        "core": 4,
+        "efficiency": 1,
+        "group": 0
+      },
+      {
+        "logical": 5,
+        "core": 4,
+        "efficiency": 1,
+        "group": 0
+      },
+      {
+        "logical": 6,
+        "core": 6,
+        "efficiency": 1,
+        "group": 0
+      },
+      {
+        "logical": 7,
+        "core": 6,
+        "efficiency": 1,
+        "group": 0
+      },
+      {
+        "logical": 8,
+        "core": 8,
+        "efficiency": 1,
+        "group": 0
+      },
+      {
+        "logical": 9,
+        "core": 8,
+        "efficiency": 1,
+        "group": 0
+      },
+      {
+        "logical": 10,
+        "core": 10,
+        "efficiency": 1,
+        "group": 0
+      },
+      {
+        "logical": 11,
+        "core": 10,
+        "efficiency": 1,
+        "group": 0
+      },
+      {
+        "logical": 12,
+        "core": 12,
+        "efficiency": 0,
+        "group": 0
+      },
+      {
+        "logical": 13,
+        "core": 13,
+        "efficiency": 0,
+        "group": 0
+      },
+      {
+        "logical": 14,
+        "core": 14,
+        "efficiency": 0,
+        "group": 0
+      },
+      {
+        "logical": 15,
+        "core": 15,
+        "efficiency": 0,
+        "group": 0
+      },
+      {
+        "logical": 16,
+        "core": 16,
+        "efficiency": 0,
+        "group": 0
+      },
+      {
+        "logical": 17,
+        "core": 17,
+        "efficiency": 0,
+        "group": 0
+      },
+      {
+        "logical": 18,
+        "core": 18,
+        "efficiency": 0,
+        "group": 0
+      },
+      {
+        "logical": 19,
+        "core": 19,
+        "efficiency": 0,
+        "group": 0
+      }
+    ],
+    "reserved_logical_processors": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "allowed_logical_processors": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ]
+  },
+  "workers": 4,
+  "code_sha256": {
+    "runtime.py": "cd5ade2fd3e5f399d7a45b35e01ca40ced70afb7022dca0051356e9fb095d742",
+    "evolution.py": "c05b3d6137ef47bbb3860f86be1bf442738099fac304dee5c62ed0f8d3263164",
+    "experiment.py": "71d59417941d7f5b54080fa38468e6bae1dcc07d35a2e1749fd9d8a56dbc0838"
+  },
+  "vendor_provenance": [
+    {
+      "file": "lab.py",
+      "source": "D:\\quant\\daily_factor_lab_20261016\\lab.py",
+      "sha256": "11f837651cf543760f4dae966b60029a962c96cc9103d9e5bb433447bb3ba7f3",
+      "transfer_verifications": 1
+    },
+    {
+      "file": "execution_metadata.py",
+      "source": "D:\\quant\\daily_factor_lab_20261016\\execution_metadata.py",
+      "sha256": "d9ef9a018d3259258c968c072b33043dcb82a07e399e82b1fab37b591945f87d",
+      "transfer_verifications": 1
+    },
+    {
+      "file": "v4_factors.py",
+      "source": "D:\\quant\\daily_factor_lab_20261016\\v4_factors.py",
+      "sha256": "39947b7900016f8da7e75214c65aac8d175189ea5da71f1c40f8ec0ecbf0d158",
+      "transfer_verifications": 1
+    }
+  ],
+  "extension": "lecture_slide34_equal_evaluation_budget",
+  "teacher_source": "sources/PKU_LLM_Evolution_20261030.1.pptx; slide 34",
+  "comparison_arms": {
+    "fixed_baseline": "random",
+    "feedback_harness": "evolution",
+    "trained_surrogate": "training"
+  },
+  "new_candidates_per_arm": 24,
+  "source_of_cached_arms": "run_20261103_025400",
+  "cached_arm_status": "exact shared evaluator; existing scores reused",
+  "trained_model": "45-feature StandardScaler + Ridge(alpha=1) + LogisticRegression(C=1); candidate fitness/quality surrogate",
+  "external_LLM_calls": 0,
+  "LLM_parameter_training": false,
+  "training_scope": "small candidate evaluation surrogate",
+  "candidate_bank_size": 3388,
+  "generation_proposal": "3 acquisition leaders + 3 fixed-seed exploratory draws",
+  "common_final_selection": "both development IC means>0, >=20 IC days, zero writeoff, residual<=1% NAV; highest fitness among eligible seeds/new candidates",
+  "selection_revision_reason": "Apply the same absolute gate to initial benchmarks and new candidates. An ineligible incumbent may be displayed only as a reference.",
+  "budget_definition": "24 new candidates x 2 development accounts per arm; 8 seed evaluations shared; surrogate fitting cost recorded separately",
+  "cost_comparison_limit": "the two cached arms ran earlier; wall time is disclosed, not used as a matched hardware speed comparison",
+  "new_code_sha256": {
+    "class34_comparison.py": "273180e8eacc87278c46a96b74e8cd0941e0c37a01d4e04c2af40658bddbbd04"
+  },
+  "available_memory_gib": 35.38702392578125
+}

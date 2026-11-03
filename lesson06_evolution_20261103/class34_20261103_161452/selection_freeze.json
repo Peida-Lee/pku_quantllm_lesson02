@@ -1,0 +1,103 @@
+{
+  "frozen_at": "2026-11-03T16:17:15.196491+08:00",
+  "selection_uses_only": [
+    "train_2021_2022",
+    "validation_2023_2024"
+  ],
+  "development_last_exposed_date": "2024-12-31",
+  "selected": {
+    "fixed_baseline": {
+      "id": "random_012",
+      "weights": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "formula": "(3*rank(reversal_w005)+2*rank(amihud_w020))/5"
+    },
+    "feedback_harness": {
+      "id": "evo_g01_02",
+      "weights": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        3
+      ],
+      "formula": "(1*rank(lowvol_w020)+3*rank(return_amount_corr_w020))/4"
+    },
+    "trained_surrogate": {
+      "id": "training_g01_03",
+      "weights": [
+        0,
+        3,
+        0,
+        4,
+        0,
+        0,
+        0,
+        1
+      ],
+      "formula": "(3*rank(momentum_w020)+4*rank(lowvol_w020)+1*rank(return_amount_corr_w020))/8"
+    }
+  },
+  "common_gate": "both development IC means>0, >=20 IC days, zero writeoff, residual<=1% NAV; highest fitness among eligible seeds/new candidates",
+  "summary": [
+    {
+      "arm": "fixed_baseline",
+      "source_arm": "random",
+      "new_candidates": 24,
+      "complete": 24,
+      "engineering_completion_rate": 1.0,
+      "absolute_quality_passes": 4,
+      "candidate_elapsed_seconds_sum": 466.0330132001545,
+      "selected_id": "random_012",
+      "selected_fitness": 0.13638686116001364,
+      "model_fit_cpu_seconds": 0.0,
+      "model_fit_wall_seconds": 0.0,
+      "model_fit_counts": {},
+      "external_LLM_calls": 0
+    },
+    {
+      "arm": "feedback_harness",
+      "source_arm": "evolution",
+      "new_candidates": 24,
+      "complete": 24,
+      "engineering_completion_rate": 1.0,
+      "absolute_quality_passes": 3,
+      "candidate_elapsed_seconds_sum": 411.28149549965747,
+      "selected_id": "evo_g01_02",
+      "selected_fitness": 0.03710606545863463,
+      "model_fit_cpu_seconds": 0.0,
+      "model_fit_wall_seconds": 0.0,
+      "model_fit_counts": {},
+      "external_LLM_calls": 0
+    },
+    {
+      "arm": "trained_surrogate",
+      "source_arm": "training",
+      "new_candidates": 24,
+      "complete": 24,
+      "engineering_completion_rate": 1.0,
+      "absolute_quality_passes": 4,
+      "candidate_elapsed_seconds_sum": 423.45523699999103,
+      "selected_id": "training_g01_03",
+      "selected_fitness": 0.5605902494359222,
+      "model_fit_cpu_seconds": 0.296875,
+      "model_fit_wall_seconds": 0.31101159999889205,
+      "model_fit_counts": {
+        "ridge": 4,
+        "logistic": 3
+      },
+      "external_LLM_calls": 0
+    }
+  ]
+}

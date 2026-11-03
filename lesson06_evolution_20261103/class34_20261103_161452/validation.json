@@ -1,0 +1,311 @@
+{
+  "status": "passed",
+  "verified_at": "2026-11-03T16:22:21.181265+08:00",
+  "scope": "candidate budget/lineage/gates; all final account cash, positions, fees, NAV, turnover, capacity and metrics; selected dates direct-window RankIC",
+  "counts": {
+    "candidates": 80,
+    "account_days": 3879,
+    "trades": 514054,
+    "orders": 632944
+  },
+  "account_scenarios": 18,
+  "direct_ic_checks": [
+    {
+      "id": "random_012",
+      "period": "history_2025",
+      "date": "2025-01-02",
+      "reported": 0.005892285350223349,
+      "independent": 0.005892285350223347,
+      "pairs": 4842
+    },
+    {
+      "id": "random_012",
+      "period": "history_2025",
+      "date": "2025-07-02",
+      "reported": -0.02334584493051147,
+      "independent": -0.023345844930511474,
+      "pairs": 4869
+    },
+    {
+      "id": "random_012",
+      "period": "history_2025",
+      "date": "2025-12-23",
+      "reported": 0.10437402037952109,
+      "independent": 0.10437402037952107,
+      "pairs": 4901
+    },
+    {
+      "id": "random_012",
+      "period": "history_2026",
+      "date": "2026-01-05",
+      "reported": -0.12403386790104251,
+      "independent": -0.1240338679010425,
+      "pairs": 4892
+    },
+    {
+      "id": "random_012",
+      "period": "history_2026",
+      "date": "2026-05-26",
+      "reported": 0.0026052916438233076,
+      "independent": 0.002605291643823307,
+      "pairs": 4889
+    },
+    {
+      "id": "random_012",
+      "period": "history_2026",
+      "date": "2026-10-08",
+      "reported": -0.20399639211019285,
+      "independent": -0.2039963921101929,
+      "pairs": 4945
+    },
+    {
+      "id": "evo_g01_02",
+      "period": "history_2025",
+      "date": "2025-01-02",
+      "reported": 0.07648153174651727,
+      "independent": 0.07648153174651726,
+      "pairs": 4842
+    },
+    {
+      "id": "evo_g01_02",
+      "period": "history_2025",
+      "date": "2025-07-02",
+      "reported": 0.0744498190311814,
+      "independent": 0.07444981903118142,
+      "pairs": 4869
+    },
+    {
+      "id": "evo_g01_02",
+      "period": "history_2025",
+      "date": "2025-12-23",
+      "reported": -0.08337701846824257,
+      "independent": -0.08337701846824255,
+      "pairs": 4901
+    },
+    {
+      "id": "evo_g01_02",
+      "period": "history_2026",
+      "date": "2026-01-05",
+      "reported": -0.164868554476317,
+      "independent": -0.16486855447631701,
+      "pairs": 4892
+    },
+    {
+      "id": "evo_g01_02",
+      "period": "history_2026",
+      "date": "2026-05-26",
+      "reported": 0.19218938533031302,
+      "independent": 0.192189385330313,
+      "pairs": 4889
+    },
+    {
+      "id": "evo_g01_02",
+      "period": "history_2026",
+      "date": "2026-10-08",
+      "reported": 0.1988569293264416,
+      "independent": 0.19885692932644164,
+      "pairs": 4945
+    },
+    {
+      "id": "training_g01_03",
+      "period": "history_2025",
+      "date": "2025-01-02",
+      "reported": 0.07093517302884228,
+      "independent": 0.07093517302884228,
+      "pairs": 4842
+    },
+    {
+      "id": "training_g01_03",
+      "period": "history_2025",
+      "date": "2025-07-02",
+      "reported": 0.11991591732756289,
+      "independent": 0.11991591732756289,
+      "pairs": 4869
+    },
+    {
+      "id": "training_g01_03",
+      "period": "history_2025",
+      "date": "2025-12-23",
+      "reported": -0.10446571779300738,
+      "independent": -0.10446571779300738,
+      "pairs": 4901
+    },
+    {
+      "id": "training_g01_03",
+      "period": "history_2026",
+      "date": "2026-01-05",
+      "reported": -0.13295008612936351,
+      "independent": -0.1329500861293635,
+      "pairs": 4892
+    },
+    {
+      "id": "training_g01_03",
+      "period": "history_2026",
+      "date": "2026-05-26",
+      "reported": 0.20556925355650202,
+      "independent": 0.20556925355650202,
+      "pairs": 4889
+    },
+    {
+      "id": "training_g01_03",
+      "period": "history_2026",
+      "date": "2026-10-08",
+      "reported": 0.32384898904555814,
+      "independent": 0.3238489890455582,
+      "pairs": 4945
+    }
+  ],
+  "accounts": [
+    {
+      "directory": "historical\\random_012\\history_2025\\base",
+      "days": 243,
+      "trades": 20175,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\random_012\\history_2025\\double_cost",
+      "days": 243,
+      "trades": 19813,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\random_012\\history_2025\\capacity_0p1pct",
+      "days": 243,
+      "trades": 43623,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\random_012\\history_2026\\base",
+      "days": 188,
+      "trades": 10750,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\random_012\\history_2026\\double_cost",
+      "days": 188,
+      "trades": 10685,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\random_012\\history_2026\\capacity_0p1pct",
+      "days": 188,
+      "trades": 30095,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\evo_g01_02\\history_2025\\base",
+      "days": 243,
+      "trades": 34661,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\evo_g01_02\\history_2025\\double_cost",
+      "days": 243,
+      "trades": 34108,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\evo_g01_02\\history_2025\\capacity_0p1pct",
+      "days": 243,
+      "trades": 40956,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\evo_g01_02\\history_2026\\base",
+      "days": 188,
+      "trades": 26532,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\evo_g01_02\\history_2026\\double_cost",
+      "days": 188,
+      "trades": 26203,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\evo_g01_02\\history_2026\\capacity_0p1pct",
+      "days": 188,
+      "trades": 31010,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\training_g01_03\\history_2025\\base",
+      "days": 243,
+      "trades": 33749,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\training_g01_03\\history_2025\\double_cost",
+      "days": 243,
+      "trades": 33307,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\training_g01_03\\history_2025\\capacity_0p1pct",
+      "days": 243,
+      "trades": 40652,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\training_g01_03\\history_2026\\base",
+      "days": 188,
+      "trades": 24156,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\training_g01_03\\history_2026\\double_cost",
+      "days": 188,
+      "trades": 23873,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    },
+    {
+      "directory": "historical\\training_g01_03\\history_2026\\capacity_0p1pct",
+      "days": 188,
+      "trades": 29706,
+      "max_cash_error": 0.0,
+      "max_nav_error": 0.0,
+      "max_capacity_excess": 0.0
+    }
+  ],
+  "errors": [],
+  "unit_tests": "7 targeted tests passed before formal run",
+  "limits": "validates the declared daily-bar model; historical ST truth, opening liquidity and teacher PPT requirements remain separate evidence gaps",
+  "lecture_audit": "48 slides read; slide34 comparison implemented with small surrogate training",
+  "model_chronology_checks": 24,
+  "unified_gate_checked_roles": 3,
+  "targeted_tests": "7 original checks + 3 class34 checks passed"
+}

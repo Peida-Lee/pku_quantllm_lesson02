@@ -1,0 +1,220 @@
+{
+  "frozen_at": "2026-11-03T02:59:02.643653+08:00",
+  "selection_uses_only": [
+    "train_2021_2022",
+    "validation_2023_2024"
+  ],
+  "development_last_exposed_date": "2024-12-31",
+  "selected": {
+    "seed_champion": {
+      "id": "seed_03",
+      "weights": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "formula": "(1*rank(lowvol_w020))/1"
+    },
+    "evolution_champion": {
+      "id": "seed_03",
+      "weights": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "formula": "(1*rank(lowvol_w020))/1"
+    },
+    "random_champion": {
+      "id": "seed_03",
+      "weights": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "formula": "(1*rank(lowvol_w020))/1"
+    },
+    "previous_four_equal": {
+      "id": "previous_four_equal",
+      "weights": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "formula": "(1*rank(reversal_w005)+1*rank(momentum_skip5_w060)+1*rank(lowvol_w020)+1*rank(liquidity_w020))/4"
+    }
+  },
+  "generation_feedback": [
+    {
+      "generation": 1,
+      "proposals": 6,
+      "accepted_ids": [
+        "evo_g01_05"
+      ],
+      "best_id": "seed_03",
+      "best_fitness": 0.24134451189578454,
+      "best_formula": "(1*rank(lowvol_w020))/1",
+      "operator_statistics": {
+        "add": {
+          "attempted": 1,
+          "accepted": 0
+        },
+        "drop": {
+          "attempted": 2,
+          "accepted": 1
+        },
+        "reweight": {
+          "attempted": 0,
+          "accepted": 0
+        },
+        "crossover": {
+          "attempted": 3,
+          "accepted": 0
+        }
+      },
+      "next_operator_probabilities": {
+        "add": 0.21739130434782608,
+        "drop": 0.32608695652173914,
+        "reweight": 0.32608695652173914,
+        "crossover": 0.13043478260869568
+      },
+      "failure_count": 0
+    },
+    {
+      "generation": 2,
+      "proposals": 6,
+      "accepted_ids": [],
+      "best_id": "seed_03",
+      "best_fitness": 0.24134451189578454,
+      "best_formula": "(1*rank(lowvol_w020))/1",
+      "operator_statistics": {
+        "add": {
+          "attempted": 3,
+          "accepted": 0
+        },
+        "drop": {
+          "attempted": 3,
+          "accepted": 1
+        },
+        "reweight": {
+          "attempted": 2,
+          "accepted": 0
+        },
+        "crossover": {
+          "attempted": 4,
+          "accepted": 0
+        }
+      },
+      "next_operator_probabilities": {
+        "add": 0.19672131147540986,
+        "drop": 0.3934426229508197,
+        "reweight": 0.24590163934426232,
+        "crossover": 0.16393442622950818
+      },
+      "failure_count": 0
+    },
+    {
+      "generation": 3,
+      "proposals": 6,
+      "accepted_ids": [],
+      "best_id": "seed_03",
+      "best_fitness": 0.24134451189578454,
+      "best_formula": "(1*rank(lowvol_w020))/1",
+      "operator_statistics": {
+        "add": {
+          "attempted": 3,
+          "accepted": 0
+        },
+        "drop": {
+          "attempted": 9,
+          "accepted": 1
+        },
+        "reweight": {
+          "attempted": 2,
+          "accepted": 0
+        },
+        "crossover": {
+          "attempted": 4,
+          "accepted": 0
+        }
+      },
+      "next_operator_probabilities": {
+        "add": 0.2504743833017078,
+        "drop": 0.22770398481973436,
+        "reweight": 0.31309297912713474,
+        "crossover": 0.20872865275142313
+      },
+      "failure_count": 0
+    },
+    {
+      "generation": 4,
+      "proposals": 6,
+      "accepted_ids": [],
+      "best_id": "seed_03",
+      "best_fitness": 0.24134451189578454,
+      "best_formula": "(1*rank(lowvol_w020))/1",
+      "operator_statistics": {
+        "add": {
+          "attempted": 4,
+          "accepted": 0
+        },
+        "drop": {
+          "attempted": 11,
+          "accepted": 1
+        },
+        "reweight": {
+          "attempted": 4,
+          "accepted": 0
+        },
+        "crossover": {
+          "attempted": 5,
+          "accepted": 0
+        }
+      },
+      "next_operator_probabilities": {
+        "add": 0.2645348837209302,
+        "drop": 0.24418604651162792,
+        "reweight": 0.2645348837209302,
+        "crossover": 0.22674418604651161
+      },
+      "failure_count": 0
+    }
+  ],
+  "operator_statistics": {
+    "add": {
+      "attempted": 4,
+      "accepted": 0
+    },
+    "drop": {
+      "attempted": 11,
+      "accepted": 1
+    },
+    "reweight": {
+      "attempted": 4,
+      "accepted": 0
+    },
+    "crossover": {
+      "attempted": 5,
+      "accepted": 0
+    }
+  }
+}

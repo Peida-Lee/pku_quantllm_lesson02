@@ -1,0 +1,4 @@
+﻿arm,source_arm,new_candidates,complete,engineering_completion_rate,absolute_quality_passes,candidate_elapsed_seconds_sum,selected_id,selected_fitness,model_fit_cpu_seconds,model_fit_wall_seconds,model_fit_counts,external_LLM_calls
+fixed_baseline,random,24,24,1.0,4,466.0330132001545,random_012,0.13638686116001364,0.0,0.0,{},0
+feedback_harness,evolution,24,24,1.0,3,411.28149549965747,evo_g01_02,0.03710606545863463,0.0,0.0,{},0
+trained_surrogate,training,24,24,1.0,4,423.45523699999103,training_g01_03,0.5605902494359222,0.296875,0.31101159999889205,"{'ridge': 4, 'logistic': 3}",0

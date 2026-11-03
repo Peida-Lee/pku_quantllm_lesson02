@@ -1,0 +1,51 @@
+{
+  "day": "2026-01-01",
+  "bids": [
+    {
+      "order_id": "B1",
+      "price": "10.00",
+      "quantity": 100
+    }
+  ],
+  "asks": [
+    {
+      "order_id": "S1",
+      "price": "10.01",
+      "quantity": 100
+    }
+  ],
+  "trades": [],
+  "orders": {
+    "B1": {
+      "status": "OPEN",
+      "original": 100,
+      "filled": 0,
+      "remaining": 100,
+      "canceled": 0
+    },
+    "S1": {
+      "status": "OPEN",
+      "original": 100,
+      "filled": 0,
+      "remaining": 100,
+      "canceled": 0
+    }
+  },
+  "accounts": {},
+  "responses": [
+    {
+      "status": "OPEN",
+      "order_id": "B1",
+      "filled": 0,
+      "remaining": 100,
+      "trades": []
+    },
+    {
+      "status": "OPEN",
+      "order_id": "S1",
+      "filled": 0,
+      "remaining": 100,
+      "trades": []
+    }
+  ]
+}

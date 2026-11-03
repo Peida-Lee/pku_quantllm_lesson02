@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "channel": "browser_proxy official runtime / Edge",
+  "checks": {
+    "all_candidates": 80,
+    "training_group": 24,
+    "training_qualified": 4,
+    "specific_selected_candidate": 1,
+    "reset_all": 80
+  },
+  "screenshot": "report_preview.png"
+}

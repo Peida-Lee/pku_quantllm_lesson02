@@ -1,0 +1,97 @@
+{
+  "day": "2026-01-01",
+  "bids": [],
+  "asks": [
+    {
+      "order_id": "S2",
+      "price": "10.02",
+      "quantity": 400
+    }
+  ],
+  "trades": [
+    {
+      "trade_id": "T000001",
+      "day": "2026-01-01",
+      "buy_order_id": "B1",
+      "sell_order_id": "S1",
+      "maker_order_id": "S1",
+      "price": "10.01",
+      "quantity": 300
+    },
+    {
+      "trade_id": "T000002",
+      "day": "2026-01-01",
+      "buy_order_id": "B1",
+      "sell_order_id": "S2",
+      "maker_order_id": "S2",
+      "price": "10.02",
+      "quantity": 300
+    }
+  ],
+  "orders": {
+    "S1": {
+      "status": "FILLED",
+      "original": 300,
+      "filled": 300,
+      "remaining": 0,
+      "canceled": 0
+    },
+    "S2": {
+      "status": "PARTIALLY_FILLED",
+      "original": 700,
+      "filled": 300,
+      "remaining": 400,
+      "canceled": 0
+    },
+    "B1": {
+      "status": "FILLED",
+      "original": 600,
+      "filled": 600,
+      "remaining": 0,
+      "canceled": 0
+    }
+  },
+  "accounts": {},
+  "responses": [
+    {
+      "status": "OPEN",
+      "order_id": "S1",
+      "filled": 0,
+      "remaining": 300,
+      "trades": []
+    },
+    {
+      "status": "OPEN",
+      "order_id": "S2",
+      "filled": 0,
+      "remaining": 700,
+      "trades": []
+    },
+    {
+      "status": "FILLED",
+      "order_id": "B1",
+      "filled": 600,
+      "remaining": 0,
+      "trades": [
+        {
+          "trade_id": "T000001",
+          "day": "2026-01-01",
+          "buy_order_id": "B1",
+          "sell_order_id": "S1",
+          "maker_order_id": "S1",
+          "price": "10.01",
+          "quantity": 300
+        },
+        {
+          "trade_id": "T000002",
+          "day": "2026-01-01",
+          "buy_order_id": "B1",
+          "sell_order_id": "S2",
+          "maker_order_id": "S2",
+          "price": "10.02",
+          "quantity": 300
+        }
+      ]
+    }
+  ]
+}

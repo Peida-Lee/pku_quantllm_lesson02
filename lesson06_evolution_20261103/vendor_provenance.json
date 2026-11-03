@@ -1,0 +1,20 @@
+[
+  {
+    "file": "lab.py",
+    "source": "D:\\quant\\daily_factor_lab_20261016\\lab.py",
+    "sha256": "11f837651cf543760f4dae966b60029a962c96cc9103d9e5bb433447bb3ba7f3",
+    "transfer_verifications": 1
+  },
+  {
+    "file": "execution_metadata.py",
+    "source": "D:\\quant\\daily_factor_lab_20261016\\execution_metadata.py",
+    "sha256": "d9ef9a018d3259258c968c072b33043dcb82a07e399e82b1fab37b591945f87d",
+    "transfer_verifications": 1
+  },
+  {
+    "file": "v4_factors.py",
+    "source": "D:\\quant\\daily_factor_lab_20261016\\v4_factors.py",
+    "sha256": "39947b7900016f8da7e75214c65aac8d175189ea5da71f1c40f8ec0ecbf0d158",
+    "transfer_verifications": 1
+  }
+]

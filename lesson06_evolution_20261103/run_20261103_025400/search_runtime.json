@@ -1,0 +1,70 @@
+{
+  "max_active_evaluations": 4,
+  "distinct_worker_native_threads": [
+    720,
+    18212,
+    22212,
+    42300,
+    47984,
+    48172,
+    65116,
+    78828,
+    92300,
+    102064,
+    117512,
+    119548,
+    140344,
+    145192,
+    160564,
+    160828,
+    166332,
+    166796,
+    166968,
+    179264,
+    182752,
+    193848,
+    201528,
+    204180
+  ],
+  "numeric_pools": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "C:\\Users\\Puida\\AppData\\Roaming\\Python\\Python314\\site-packages\\numpy.libs\\libscipy_openblas64_-4bb64bb73b19ae7523581172b5c4a821.dll",
+      "version": "0.3.31.dev",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "C:\\Users\\Puida\\AppData\\Roaming\\Python\\Python314\\site-packages\\scipy.libs\\libscipy_openblas-64eda39e79589aedb16f58e5547eb599.dll",
+      "version": "0.3.30",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    }
+  ],
+  "affinity": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "rss_gib": 1.5276565551757812
+}

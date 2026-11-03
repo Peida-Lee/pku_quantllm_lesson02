@@ -1,0 +1,182 @@
+[
+  {
+    "id": "training_g01_00",
+    "arm": "training",
+    "generation": 1,
+    "weights": [
+      0,
+      0,
+      0,
+      4,
+      0,
+      1,
+      0,
+      0
+    ],
+    "parents": [],
+    "operator": "surrogate_acquisition",
+    "model_checkpoint": "generation_01",
+    "model_training_ids": [
+      "seed_00",
+      "seed_01",
+      "seed_02",
+      "seed_03",
+      "seed_04",
+      "seed_05",
+      "seed_06",
+      "seed_07"
+    ],
+    "predicted_fitness_before_evaluation": 0.06347548256912205,
+    "predicted_quality_before_evaluation": 0.1
+  },
+  {
+    "id": "training_g01_01",
+    "arm": "training",
+    "generation": 1,
+    "weights": [
+      1,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+    ],
+    "parents": [],
+    "operator": "surrogate_acquisition",
+    "model_checkpoint": "generation_01",
+    "model_training_ids": [
+      "seed_00",
+      "seed_01",
+      "seed_02",
+      "seed_03",
+      "seed_04",
+      "seed_05",
+      "seed_06",
+      "seed_07"
+    ],
+    "predicted_fitness_before_evaluation": 0.04708557344676656,
+    "predicted_quality_before_evaluation": 0.1
+  },
+  {
+    "id": "training_g01_02",
+    "arm": "training",
+    "generation": 1,
+    "weights": [
+      0,
+      0,
+      0,
+      3,
+      0,
+      1,
+      0,
+      0
+    ],
+    "parents": [],
+    "operator": "surrogate_acquisition",
+    "model_checkpoint": "generation_01",
+    "model_training_ids": [
+      "seed_00",
+      "seed_01",
+      "seed_02",
+      "seed_03",
+      "seed_04",
+      "seed_05",
+      "seed_06",
+      "seed_07"
+    ],
+    "predicted_fitness_before_evaluation": 0.03744189364168704,
+    "predicted_quality_before_evaluation": 0.1
+  },
+  {
+    "id": "training_g01_03",
+    "arm": "training",
+    "generation": 1,
+    "weights": [
+      0,
+      3,
+      0,
+      4,
+      0,
+      0,
+      0,
+      1
+    ],
+    "parents": [],
+    "operator": "fixed_seed_exploration",
+    "model_checkpoint": "generation_01",
+    "model_training_ids": [
+      "seed_00",
+      "seed_01",
+      "seed_02",
+      "seed_03",
+      "seed_04",
+      "seed_05",
+      "seed_06",
+      "seed_07"
+    ],
+    "predicted_fitness_before_evaluation": -0.5893535017570515,
+    "predicted_quality_before_evaluation": 0.1
+  },
+  {
+    "id": "training_g01_04",
+    "arm": "training",
+    "generation": 1,
+    "weights": [
+      0,
+      1,
+      0,
+      1,
+      2,
+      0,
+      0,
+      0
+    ],
+    "parents": [],
+    "operator": "fixed_seed_exploration",
+    "model_checkpoint": "generation_01",
+    "model_training_ids": [
+      "seed_00",
+      "seed_01",
+      "seed_02",
+      "seed_03",
+      "seed_04",
+      "seed_05",
+      "seed_06",
+      "seed_07"
+    ],
+    "predicted_fitness_before_evaluation": -0.7917698295097042,
+    "predicted_quality_before_evaluation": 0.1
+  },
+  {
+    "id": "training_g01_05",
+    "arm": "training",
+    "generation": 1,
+    "weights": [
+      3,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      4
+    ],
+    "parents": [],
+    "operator": "fixed_seed_exploration",
+    "model_checkpoint": "generation_01",
+    "model_training_ids": [
+      "seed_00",
+      "seed_01",
+      "seed_02",
+      "seed_03",
+      "seed_04",
+      "seed_05",
+      "seed_06",
+      "seed_07"
+    ],
+    "predicted_fitness_before_evaluation": -0.3141950545142172,
+    "predicted_quality_before_evaluation": 0.1
+  }
+]

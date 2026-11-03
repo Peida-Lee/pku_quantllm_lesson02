@@ -1,0 +1,35 @@
+{
+  "generation": 1,
+  "proposals": 6,
+  "accepted_ids": [
+    "evo_g01_05"
+  ],
+  "best_id": "seed_03",
+  "best_fitness": 0.24134451189578454,
+  "best_formula": "(1*rank(lowvol_w020))/1",
+  "operator_statistics": {
+    "add": {
+      "attempted": 1,
+      "accepted": 0
+    },
+    "drop": {
+      "attempted": 2,
+      "accepted": 1
+    },
+    "reweight": {
+      "attempted": 0,
+      "accepted": 0
+    },
+    "crossover": {
+      "attempted": 3,
+      "accepted": 0
+    }
+  },
+  "next_operator_probabilities": {
+    "add": 0.21739130434782608,
+    "drop": 0.32608695652173914,
+    "reweight": 0.32608695652173914,
+    "crossover": 0.13043478260869568
+  },
+  "failure_count": 0
+}
