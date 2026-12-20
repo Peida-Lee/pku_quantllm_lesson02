@@ -1,0 +1,332 @@
+{
+  "date": "2026-12-21",
+  "timezone": "Asia/Shanghai",
+  "data": "合成四资产样例",
+  "reviewer": "Codex",
+  "implementation": "Gemini Neon（Antigravity CLI）",
+  "unit_tests": {
+    "passed": 7,
+    "failed": 0
+  },
+  "independent_hand_calculation": {
+    "fixture_checks": "passed",
+    "initial": "4510.00",
+    "gross": "4510.00",
+    "cost": "22.26",
+    "net": "4487.74",
+    "residual": "0.00",
+    "thin_residual": "2510.00",
+    "blocked_residual": "510.00",
+    "non_monotonic_grid": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "independent_replay": [
+    {
+      "task": "默认",
+      "horizon": 8,
+      "participation_pct": 10,
+      "elapsed_ms": 19.7,
+      "external_model_calls": 0,
+      "model_tokens": 0,
+      "ledger_rows": 128,
+      "capacity": {
+        "status": "OK_FOUND",
+        "multiplier": 1,
+        "value": 2710000
+      },
+      "scenarios": [
+        {
+          "name": "base",
+          "initial": 2710000,
+          "residual": 0,
+          "cost": 2270.2,
+          "proceeds": 2707729.8,
+          "sold_pct": 100,
+          "exit_day": 6,
+          "passed": true
+        },
+        {
+          "name": "thin",
+          "initial": 2710000,
+          "residual": 113000,
+          "cost": 2177.63,
+          "proceeds": 2594822.37,
+          "sold_pct": 95.83,
+          "exit_day": null,
+          "passed": true
+        },
+        {
+          "name": "blocked",
+          "initial": 2710000,
+          "residual": 0,
+          "cost": 2270.2,
+          "proceeds": 2707729.8,
+          "sold_pct": 100,
+          "exit_day": 7,
+          "passed": true
+        },
+        {
+          "name": "cost",
+          "initial": 2710000,
+          "residual": 0,
+          "cost": 4540.4,
+          "proceeds": 2705459.6,
+          "sold_pct": 100,
+          "exit_day": 6,
+          "passed": true
+        }
+      ],
+      "cash_and_shares_reconciled": true,
+      "replay_exact_match": true
+    },
+    {
+      "task": "缩短期限并降低参与率",
+      "horizon": 6,
+      "participation_pct": 5,
+      "elapsed_ms": 11.3,
+      "external_model_calls": 0,
+      "model_tokens": 0,
+      "ledger_rows": 96,
+      "capacity": {
+        "status": "ALL_FAILED",
+        "multiplier": null,
+        "value": null
+      },
+      "scenarios": [
+        {
+          "name": "base",
+          "initial": 2710000,
+          "residual": 639000,
+          "cost": 1696.76,
+          "proceeds": 2069303.24,
+          "sold_pct": 76.42,
+          "exit_day": null,
+          "passed": false
+        },
+        {
+          "name": "thin",
+          "initial": 2710000,
+          "residual": 2101100,
+          "cost": 501.88,
+          "proceeds": 608398.12,
+          "sold_pct": 22.47,
+          "exit_day": null,
+          "passed": false
+        },
+        {
+          "name": "blocked",
+          "initial": 2710000,
+          "residual": 1441000,
+          "cost": 1039.92,
+          "proceeds": 1267960.08,
+          "sold_pct": 46.83,
+          "exit_day": null,
+          "passed": false
+        },
+        {
+          "name": "cost",
+          "initial": 2710000,
+          "residual": 639000,
+          "cost": 3393.49,
+          "proceeds": 2067606.51,
+          "sold_pct": 76.42,
+          "exit_day": null,
+          "passed": false
+        }
+      ],
+      "cash_and_shares_reconciled": true,
+      "replay_exact_match": true
+    },
+    {
+      "task": "较短期限较高参与率",
+      "horizon": 5,
+      "participation_pct": 15,
+      "elapsed_ms": 10.6,
+      "external_model_calls": 0,
+      "model_tokens": 0,
+      "ledger_rows": 80,
+      "capacity": {
+        "status": "OK_FOUND",
+        "multiplier": 0.25,
+        "value": 677500
+      },
+      "scenarios": [
+        {
+          "name": "base",
+          "initial": 2710000,
+          "residual": 192000,
+          "cost": 2151.78,
+          "proceeds": 2515848.22,
+          "sold_pct": 92.92,
+          "exit_day": null,
+          "passed": false
+        },
+        {
+          "name": "thin",
+          "initial": 2710000,
+          "residual": 754000,
+          "cost": 1666.7,
+          "proceeds": 1954333.3,
+          "sold_pct": 72.18,
+          "exit_day": null,
+          "passed": false
+        },
+        {
+          "name": "blocked",
+          "initial": 2710000,
+          "residual": 322000,
+          "cost": 2042.58,
+          "proceeds": 2385957.42,
+          "sold_pct": 88.12,
+          "exit_day": null,
+          "passed": false
+        },
+        {
+          "name": "cost",
+          "initial": 2710000,
+          "residual": 192000,
+          "cost": 4303.55,
+          "proceeds": 2513696.45,
+          "sold_pct": 92.92,
+          "exit_day": null,
+          "passed": false
+        }
+      ],
+      "cash_and_shares_reconciled": true,
+      "replay_exact_match": true
+    },
+    {
+      "task": "较长期限",
+      "horizon": 12,
+      "participation_pct": 6,
+      "elapsed_ms": 18.8,
+      "external_model_calls": 0,
+      "model_tokens": 0,
+      "ledger_rows": 192,
+      "capacity": {
+        "status": "ALL_FAILED",
+        "multiplier": null,
+        "value": null
+      },
+      "scenarios": [
+        {
+          "name": "base",
+          "initial": 2710000,
+          "residual": 0,
+          "cost": 2227.33,
+          "proceeds": 2707772.67,
+          "sold_pct": 100,
+          "exit_day": 8,
+          "passed": true
+        },
+        {
+          "name": "thin",
+          "initial": 2710000,
+          "residual": 1621000,
+          "cost": 895.57,
+          "proceeds": 1088104.43,
+          "sold_pct": 40.18,
+          "exit_day": null,
+          "passed": false
+        },
+        {
+          "name": "blocked",
+          "initial": 2710000,
+          "residual": 274000,
+          "cost": 2004.21,
+          "proceeds": 2433995.79,
+          "sold_pct": 89.89,
+          "exit_day": null,
+          "passed": false
+        },
+        {
+          "name": "cost",
+          "initial": 2710000,
+          "residual": 0,
+          "cost": 4454.76,
+          "proceeds": 2705545.24,
+          "sold_pct": 100,
+          "exit_day": 8,
+          "passed": true
+        }
+      ],
+      "cash_and_shares_reconciled": true,
+      "replay_exact_match": true
+    },
+    {
+      "task": "小数参与率",
+      "horizon": 10,
+      "participation_pct": 12.5,
+      "elapsed_ms": 15.8,
+      "external_model_calls": 0,
+      "model_tokens": 0,
+      "ledger_rows": 160,
+      "capacity": {
+        "status": "OK_FOUND",
+        "multiplier": 1.25,
+        "value": 3387500
+      },
+      "scenarios": [
+        {
+          "name": "base",
+          "initial": 2710000,
+          "residual": 0,
+          "cost": 2281.94,
+          "proceeds": 2707718.06,
+          "sold_pct": 100,
+          "exit_day": 6,
+          "passed": true
+        },
+        {
+          "name": "thin",
+          "initial": 2710000,
+          "residual": 0,
+          "cost": 2287.09,
+          "proceeds": 2707712.91,
+          "sold_pct": 100,
+          "exit_day": 8,
+          "passed": true
+        },
+        {
+          "name": "blocked",
+          "initial": 2710000,
+          "residual": 0,
+          "cost": 2285,
+          "proceeds": 2707715,
+          "sold_pct": 100,
+          "exit_day": 7,
+          "passed": true
+        },
+        {
+          "name": "cost",
+          "initial": 2710000,
+          "residual": 0,
+          "cost": 4563.8,
+          "proceeds": 2705436.2,
+          "sold_pct": 100,
+          "exit_day": 6,
+          "passed": true
+        }
+      ],
+      "cash_and_shares_reconciled": true,
+      "replay_exact_match": true
+    }
+  ],
+  "edge": [
+    "默认样例运行与四情景",
+    "本地规则预览并确认应用",
+    "修改后锁住旧结果与导出",
+    "重跑显示新结果",
+    "点击移动",
+    "鼠标抓手重排",
+    "从积木库拖入",
+    "重复积木冲突提示",
+    "恢复默认示例",
+    "最终容量和残仓界面"
+  ],
+  "limits": "耗时为本机合成案例计算用时，实际用户的工时节省和商业收益留待验证。"
+}
