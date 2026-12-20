@@ -1,0 +1,31 @@
+{
+  "format": "cow-block-pack",
+  "version": 1,
+  "blocks": [
+    {
+      "id": "slow-exit",
+      "title": "小牛的低冲击退出",
+      "description": "设定参与率，再加入成交量减半的情景",
+      "inputs": [
+        {"id": "pace", "label": "每日参与率", "default": 5}
+      ],
+      "steps": [
+        {"block": "set_participation", "values": {"pct": {"input": "pace"}}},
+        {"block": "volume_50", "values": {}}
+      ]
+    },
+    {
+      "id": "selected-holdings",
+      "title": "自选持仓演练",
+      "description": "按完整代码筛选组合，再用自定日期增加禁卖情景",
+      "inputs": [
+        {"id": "symbols", "label": "证券代码", "default": "000001, 600519"},
+        {"id": "days", "label": "禁卖日", "default": "1, 3"}
+      ],
+      "steps": [
+        {"block": "keep_symbols", "values": {"value": {"input": "symbols"}}},
+        {"block": "restriction_custom", "values": {"label": "自选池禁卖演练", "restricted_days": {"input": "days"}}}
+      ]
+    }
+  ]
+}

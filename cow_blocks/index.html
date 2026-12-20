@@ -406,6 +406,45 @@ tbody tr.row-active{background:#F0EEFF;font-weight:800}
   .kpi-grid{grid-template-columns:1fr}
   .sub-metrics{grid-template-columns:repeat(2,1fr)}
 }
+.library-controls{display:grid;gap:8px;padding:12px 12px 0}
+.library-controls select,.library-controls input,.editor-control,.editor-field input:not([type="checkbox"]),.editor-field select{
+  width:100%;min-width:0;padding:8px;border:1px solid #cfc6b5;border-radius:8px;background:#fff;color:#352c26;font:inherit
+}
+.library-actions{display:flex;gap:6px;flex-wrap:wrap}
+.library-button{cursor:pointer;background:#fffaf0;border:1px solid #d9cdb5;border-radius:8px;color:#443629;padding:5px 8px;font:inherit;font-size:12px;font-weight:750}
+.library-button:focus-visible{outline:2px solid #6650a4;outline-offset:2px}
+.library-button:disabled{opacity:.5;cursor:default}
+.library-status{font-size:12px;margin:0;color:#50714f}
+.library-status:empty{display:none}
+.library-error{color:#aa2c26}
+.library-empty{font-size:13px;color:var(--muted);margin:8px 0}
+#paletteList{max-height:70vh;overflow-y:auto;padding-bottom:18px;scrollbar-gutter:stable}
+#paletteList>*{flex-shrink:0}
+.custom-actions{justify-content:flex-end;margin:-4px 0 3px}
+.t-custom{--blk-bg:#895289;--blk-d:#60345f}
+.pill-field input[type="text"],.pill-field select{width:min(155px,100%);border:1px solid #d7c8b8;border-radius:6px;padding:4px;background:white;color:#3c322b;font:inherit}
+.pill-field{max-width:100%;flex-wrap:wrap}
+.block-action-note{flex-basis:100%;color:inherit;font-size:12px}
+.program-trace{margin:10px 0;font-size:13px}
+.program-trace summary{cursor:pointer;font-weight:750}
+.program-trace ul{padding-left:22px;margin:8px 0;max-height:240px;overflow:auto;overflow-wrap:anywhere}
+#blockEditor{width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:1px solid #d5c6af;border-radius:16px;background:#fffdf7;padding:0;color:#352c26;box-shadow:0 18px 60px #352c2644}
+#blockEditor::backdrop{background:#2b231d77}
+#editorForm{padding:18px;display:grid;gap:12px}
+#editorHeading{margin:0;font-size:22px}
+.editor-label{display:grid;gap:4px;font-size:13px;font-weight:750}
+.editor-pick{display:flex;gap:6px}
+.editor-pick select{flex:1}
+#editorSteps{margin:0;padding-left:24px;display:grid;gap:8px}
+#editorSteps li{border:1px solid #e2d7c5;border-radius:8px;background:#fff8ea;padding:8px}
+.editor-step-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.editor-step-head strong{flex:1}
+.editor-field{display:grid;grid-template-columns:minmax(90px,1fr) auto minmax(90px,.85fr);align-items:end;gap:8px;margin-top:6px;font-size:12px}
+.editor-field label:first-child{display:grid;gap:3px}
+.editor-field label:nth-child(2){padding:4px 0;white-space:nowrap}
+.editor-field input[type="checkbox"]{accent-color:#794a86}
+.editor-footer{display:flex;justify-content:flex-end;gap:8px}
+@media(max-width:520px){.editor-field{grid-template-columns:minmax(0,1fr) auto}.editor-field>input{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -482,6 +521,18 @@ tbody tr.row-active{background:#F0EEFF;font-weight:800}
         <h2>🧩 积木库</h2>
         <span class="panel-sub">拖入中栏或点击添加</span>
       </div>
+      <div class="library-controls">
+        <input id="librarySearch" type="search" aria-label="搜索积木" placeholder="搜索积木，如 缩量">
+        <select id="libraryCategory" aria-label="积木分类"></select>
+        <div class="library-actions">
+          <button type="button" class="library-button" id="libraryNew" disabled>新建积木</button>
+          <button type="button" class="library-button" id="libraryImport" disabled>导入积木包</button>
+          <button type="button" class="library-button" id="libraryExport" disabled>导出积木包</button>
+          <button type="button" class="library-button" id="libraryExample" disabled>加载示例积木</button>
+          <input id="fileBlockPack" type="file" accept=".json,application/json" hidden>
+        </div>
+        <p class="library-status" id="libraryStatus" role="status"></p>
+      </div>
       <div class="panel-body" id="paletteList"></div>
     </aside>
 
@@ -533,6 +584,10 @@ tbody tr.row-active{background:#F0EEFF;font-weight:800}
           <div class="res-lockable">
             <div class="kpi-grid" id="kpiGrid"></div>
             <p class="result-assumptions" id="resultAssumptions" hidden></p>
+            <details class="program-trace" id="programTrace" hidden>
+              <summary>积木执行记录</summary>
+              <ul id="programTraceList"></ul>
+            </details>
             <ul class="result-warnings" id="resultWarnings" hidden aria-label="本次计算提示"></ul>
             <div class="capacity-detail" id="capacityDetail" hidden></div>
           </div>
@@ -607,6 +662,33 @@ tbody tr.row-active{background:#F0EEFF;font-weight:800}
   </main>
 </div>
 
+<dialog id="blockEditor" aria-labelledby="editorHeading">
+  <form id="editorForm">
+    <h2 id="editorHeading">新建积木</h2>
+    <label class="editor-label">积木名称
+      <input class="editor-control" id="editorName" maxlength="48" required autofocus>
+    </label>
+    <label class="editor-label">说明（可选）
+      <input class="editor-control" id="editorDescription" maxlength="180">
+    </label>
+    <label class="editor-label">搜索动作
+      <input class="editor-control" id="editorSearch" type="search" placeholder="按名称或分类搜索，如 参与率">
+    </label>
+    <label class="editor-label" for="editorCatalog">选择要组合的动作</label>
+    <div class="editor-pick">
+      <select class="editor-control" id="editorCatalog"></select>
+      <button type="button" class="library-button" id="editorAdd">添加动作</button>
+    </div>
+    <div><button type="button" class="library-button" id="editorFromWorkspace">加入工作台中的预制动作</button></div>
+    <ol id="editorSteps"></ol>
+    <p class="library-status library-error" id="editorError" role="alert"></p>
+    <div class="editor-footer">
+      <button type="button" class="library-button" id="editorCancel">取消</button>
+      <button type="submit" class="btn btn-run" id="editorSave">保存积木</button>
+    </div>
+  </form>
+</dialog>
+<script src="/block-library.js"></script>
 <script>
 (function(){
 "use strict";
@@ -747,6 +829,8 @@ function createBlock(type,overrides){
 
 function serializeBlocks(blocks){
   return blocks.map(b=>{
+    if(b.type==="catalog") return {type:b.type,key:b.key,values:{...b.fields}};
+    if(b.type==="custom") return {type:b.type,definition:b.definition,values:{...b.fields}};
     if(b.type==="scenario") return {type:"scenario",name:String(b.fields.name||"base")};
     const out={type:b.type};
     for(const spec of (FIELD_SPECS[b.type]||[])){
@@ -805,7 +889,14 @@ function fmtExitDay(v){
 
 function scenarioLabel(name){
   const m=SCENARIO_META[name];
-  return m ? m.label : String(name||"未知");
+  return m?.label || state.result?.summary?.find(row=>row.name===name)?.label || String(name||"未知");
+}
+
+function scenarioColor(name){
+  const palette=["#008B83","#8D4C99","#9E651E","#406A99","#A34069","#53753C","#673BA3","#91663D",
+    "#2B7078","#78536B","#7A742A","#41617E","#AC6257","#53746A","#71423E","#543D79"];
+  const offset=state.result?.summary?.findIndex(row=>row.name===name) ?? 0;
+  return SCENARIO_META[name]?.color || palette[Math.max(0,offset)%palette.length];
 }
 
 function showAlert(box,title,list){
@@ -993,6 +1084,14 @@ function validateBlocks(){
   const seenScen=new Map();
 
   for(const b of state.blocks){
+    if(b.specs){
+      counts.scenario+=CowLibrary.scenarioCount(b);
+      for(const [key,spec] of Object.entries(b.specs)){
+        const error=CowLibrary.fieldError(spec,b.fields[key]);
+        if(error) addBlkErr(b.id,error);
+      }
+      continue;
+    }
     counts[b.type]=(counts[b.type]||0)+1;
     if(b.type==="scenario"){
       const nm=b.fields.name;
@@ -1030,6 +1129,7 @@ function validateBlocks(){
     if(counts[t]>1) globalErrors.push(`“${name}”积木只能保留 1 块，请删除多余项`);
   }
   if(counts.scenario===0) globalErrors.push("至少需要 1 个“压力场景”积木（如基准、缩量、受阻、高费）");
+  if(counts.scenario>16) globalErrors.push("一次运行最多对比 16 个场景，请减少场景积木");
 
   for(const errs of blockErrors.values()){
     for(const e of errs) if(!globalErrors.includes(e)) globalErrors.push(e);
@@ -1041,7 +1141,14 @@ function validateBlocks(){
 function renderPalette(){
   els.paletteList.textContent="";
   let lastGroup="";
-  for(const def of PALETTE_DEFS){
+  const entries=CowLibrary.palette(PALETTE_DEFS);
+  if(!entries.length){
+    const empty=document.createElement("p");
+    empty.className="library-empty";
+    empty.textContent=$("librarySearch").value.trim() ? "没有匹配的积木" : "可以新建积木、导入积木包或加载示例。";
+    els.paletteList.append(empty);
+  }
+  for(const def of entries){
     if(def.group!==lastGroup){
       lastGroup=def.group;
       const g=document.createElement("div");
@@ -1102,21 +1209,27 @@ function renderPalette(){
     });
     btn.addEventListener("dragend",()=>{palPointerInGrip=false;});
     els.paletteList.appendChild(btn);
+    if(def.type==="custom") els.paletteList.append(CowLibrary.customActions(def.row.definition.id));
   }
 }
 
 function addBlockFromPalette(key,insertAt){
+  if(state.blocks.length>=CowLibrary.workspaceLimit()){
+    setMascot("warn",`工作台最多可放 ${CowLibrary.workspaceLimit()} 块积木。`);
+    return;
+  }
+  const extra=CowLibrary.make(key);
   const def=PALETTE_DEFS.find(p=>p.key===key);
-  if(!def) return;
-  const blk=createBlock(def.type,Object.assign({},def.defaults));
+  if(!extra && !def) return;
+  const blk=extra ? {...extra,id:"b"+(uidSeq++)} : createBlock(def.type,def.defaults);
   if(typeof insertAt==="number" && insertAt>=0 && insertAt<=state.blocks.length){
     state.blocks.splice(insertAt,0,blk);
-  }else if(def.type==="portfolio"){
+  }else if(blk.type==="portfolio"){
     state.blocks.unshift(blk);
   }else{
     state.blocks.push(blk);
   }
-  onInputsChanged(`已添加“${def.title}”积木`);
+  onInputsChanged(`已添加“${blockMeta(blk).title}”积木`);
 }
 
 function moveBlock(idx,delta){
@@ -1135,6 +1248,7 @@ function removeBlock(idx){
 
 /* Render Workspace */
 function blockMeta(b){
+  if(b.specs) return CowLibrary.meta(b);
   if(b.type==="scenario"){
     const m=SCENARIO_META[b.fields.name]||{label:"自定义场景",code:b.fields.name,desc:"",cls:"t-scenario-base"};
     return {title:`压力场景 · ${m.label}`,tag:m.code,cls:m.cls,hat:false,note:m.desc};
@@ -1308,7 +1422,7 @@ function renderWorkspace(focusBlockId){
     card.setAttribute("aria-label",`${meta.title}，第${idx+1}块，按Alt加方向键上下移动，Delete删除`);
 
     card.addEventListener("pointerdown",e=>{
-      pointerInControl=Boolean(e.target.closest("input,button"));
+      pointerInControl=Boolean(e.target.closest("input,select,button,label"));
       pointerInGrip=Boolean(e.target.closest(".drag-grip"));
     });
     card.addEventListener("dragstart",e=>{
@@ -1350,7 +1464,7 @@ function renderWorkspace(focusBlockId){
       reorderBlock(from,after?idx+1:idx,"已拖放重排积木");
     });
     card.addEventListener("keydown",e=>{
-      if(e.target.closest("input")) return;
+      if(e.target.closest("input,select,button")) return;
       if(e.altKey && e.key==="ArrowUp"){e.preventDefault();moveBlock(idx,-1);}
       else if(e.altKey && e.key==="ArrowDown"){e.preventDefault();moveBlock(idx,1);}
       else if(e.key==="Delete" || e.key==="Backspace"){e.preventDefault();removeBlock(idx);}
@@ -1397,7 +1511,34 @@ function renderWorkspace(focusBlockId){
 
     const fieldsWrap=document.createElement("div");
     fieldsWrap.className="blk-fields";
-    if(blk.type==="scenario"){
+    if(blk.specs){
+      if(meta.note){
+        const note=document.createElement("span");
+        note.className="block-action-note";
+        note.textContent=meta.note;
+        fieldsWrap.append(note);
+      }
+      for(const [key,spec] of Object.entries(blk.specs)){
+        const pill=document.createElement("span");
+        pill.className="pill-field";
+        const label=document.createElement("label");
+        label.textContent=spec.label;
+        const control=CowLibrary.input(spec,blk.fields[key],value=>{
+          blk.fields[key]=value;
+          onFieldInputLive(card,blk);
+        });
+        control.id=`${blk.id}_${key}`;
+        label.htmlFor=control.id;
+        pill.append(label,control);
+        if(spec.unit){
+          const unit=document.createElement("span");
+          unit.className="pill-unit";
+          unit.textContent=spec.unit;
+          pill.append(unit);
+        }
+        fieldsWrap.append(pill);
+      }
+    }else if(blk.type==="scenario"){
       const note=document.createElement("span");
       note.className="scenario-note";
       note.textContent=meta.note;
@@ -1692,6 +1833,21 @@ function renderResults(){
     els.resultWarnings.appendChild(item);
   }
   renderCapacityDetail(cap);
+  const trace=$("programTraceList");
+  trace.replaceChildren();
+  for(const row of data.block_trace||[]){
+    const item=document.createElement("li");
+    const values=Object.values(row.values).filter(value=>value!=="" && (!Array.isArray(value)||value.length));
+    item.textContent=`第 ${row.source_block} 块 · ${row.title}${values.length ? " · "+values.map(value=>
+      typeof value==="boolean" ? (value ? "开启" : "关闭") : String(value)).join(" / ") : ""}`;
+    trace.append(item);
+  }
+  for(const row of data.data_trace||[]){
+    const item=document.createElement("li");
+    item.textContent=`${row.title} · 证券数 ${row.before} → ${row.after}`;
+    trace.append(item);
+  }
+  $("programTrace").hidden=!trace.children.length;
 
   const summary=Array.isArray(data.summary)?data.summary:[];
   const activeRow=summary.find(r=>r.name===state.selectedScenario)||summary[0]||null;
@@ -1766,7 +1922,7 @@ function renderScenarioTabs(summary,curves){
     btn.setAttribute("role","tab");
     btn.className="scen-tab"+(nm===state.selectedScenario?" active":"");
     btn.setAttribute("aria-selected",String(nm===state.selectedScenario));
-    btn.textContent=SCENARIO_META[nm]?SCENARIO_META[nm].label:String(nm);
+    btn.textContent=scenarioLabel(nm);
     btn.addEventListener("click",()=>{
       state.selectedScenario=nm;
       renderResults();
@@ -1801,7 +1957,7 @@ function renderSummaryTable(summary){
     const td0=document.createElement("td");
     const badge=document.createElement("span");
     badge.className="scen-badge";
-    badge.style.background=(SCENARIO_META[r.name]&&SCENARIO_META[r.name].color)||"#5E5CE6";
+    badge.style.background=scenarioColor(r.name);
     badge.textContent=scenarioLabel(r.name);
     td0.appendChild(badge);
 
@@ -1957,7 +2113,7 @@ function drawCurveChart(hoverDay){
   for(const k of ordered){
     const pts=curves[k].filter(p=>Number.isFinite(toFiniteNum(p.day))&&Number.isFinite(toFiniteNum(p.residual)));
     if(!pts.length) continue;
-    const color=(SCENARIO_META[k]&&SCENARIO_META[k].color)||"#635BFF";
+    const color=scenarioColor(k);
     const isSel=k===state.selectedScenario;
 
     if(isSel){
@@ -2039,7 +2195,7 @@ function handleChartMove(e){
     const row=document.createElement("div");
     let extra="";
     if(Number.isFinite(toFiniteNum(pt.residual_pct))) extra=` (${fmtPct(pt.residual_pct)})`;
-    row.textContent=`${SCENARIO_META[k]?SCENARIO_META[k].label:k}：${fmtCNY(pt.residual)}${extra}`;
+    row.textContent=`${scenarioLabel(k)}：${fmtCNY(pt.residual)}${extra}`;
     els.chartTip.appendChild(row);
   }
   if(!found){els.chartTip.classList.remove("show");return;}
@@ -2217,11 +2373,17 @@ async function importPlanFile(file){
       const plan=parsed?.replay || parsed?.result?.replay || parsed?.input || parsed;
       const rawBlocks=Array.isArray(plan)?plan:plan?.blocks;
       if(!rawBlocks || !rawBlocks.length) throw new Error("JSON 中未找到有效的 blocks 数组");
-      if(!Array.isArray(rawBlocks) || rawBlocks.length>24) throw new Error("方案最多可包含 24 块积木");
+      if(!Array.isArray(rawBlocks) || rawBlocks.length>CowLibrary.workspaceLimit()){
+        throw new Error(`方案最多可包含 ${CowLibrary.workspaceLimit()} 块积木`);
+      }
+      const restored=await CowLibrary.restore(rawBlocks);
+      if(fileSeq!==state.fileSeq) return;
       const next=[];
       for(const item of rawBlocks){
         if(!item || typeof item!=="object") throw new Error(`第 ${next.length+1} 块积木格式无效`);
-        if(item.type==="scenario"){
+        if(restored.has(item)){
+          next.push({...restored.get(item),id:"b"+(uidSeq++)});
+        }else if(item.type==="scenario"){
           const nm=String(item.name||"base");
           if(!Object.hasOwn(SCENARIO_META,nm)) throw new Error(`第 ${next.length+1} 块的情景不受支持`);
           next.push(createBlock("scenario",{name:nm}));
@@ -2366,7 +2528,8 @@ function bindEvents(){
 
 function init(){
   state.blocks=makeDefaultBlocks();
-  renderPalette();
+  CowLibrary.init({refresh:renderPalette,workspaceBlocks:()=>serializeBlocks(state.blocks),
+    starterCount:PALETTE_DEFS.length,download:downloadFile});
   renderCsvStatus();
   renderWorkspace();
   bindEvents();

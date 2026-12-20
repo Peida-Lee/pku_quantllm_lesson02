@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse, csv, datetime as dt, io, json, re, socket, sys, threading
+import webbrowser
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -9,10 +10,10 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from urllib.parse import urlparse
 
 try:
-    from cow_blocks import engine
+    from cow_blocks import block_library, engine
 except ImportError:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from cow_blocks import engine
+    from cow_blocks import block_library, engine
 
 BASE_DIR = Path(__file__).resolve().parent
 INDEX_PATH, SAMPLE_PATH = BASE_DIR / "index.html", BASE_DIR / "sample.csv"
@@ -359,12 +360,20 @@ def run_workbench(csv_text: Optional[str], raw_blocks: Optional[List[Dict[str, A
         return 400, {"error": msg, "errors": [msg]}
     used_csv = load_sample_csv() if csv_text is None else csv_text
     used_blocks = DEFAULT_BLOCKS if raw_blocks is None else raw_blocks
-    adapted, lot, a_errs = adapt_blocks(used_blocks)
+    try:
+        plan = block_library.expand_workspace(used_blocks)
+    except ValueError as exc:
+        return 400, {"error": str(exc), "errors": [str(exc)]}
+    adapted, lot, a_errs = adapt_blocks(plan.blocks)
     if a_errs or adapted is None: return 400, {"error": a_errs[0], "errors": a_errs}
     cfg, bi = engine.compile_blocks(adapted)
     if bi or cfg is None: msgs = [i.message for i in bi]; return 400, {"error": msgs[0], "errors": msgs}
     holdings, sched, c_errs = parse_unified_csv(used_csv, default_lot=lot)
     if c_errs or holdings is None or sched is None: return 400, {"error": c_errs[0], "errors": c_errs}
+    try:
+        holdings, data_trace = block_library.apply_holding_rules(holdings, sched, plan, cfg.horizon_days)
+    except ValueError as exc:
+        return 400, {"error": str(exc), "errors": [str(exc)]}
     total_work = len(holdings) * cfg.horizon_days * len(cfg.scenarios) * len(cfg.capacity_grid.grid_scales())
     max_work = getattr(engine, "MAX_TOTAL_WORK", 200_000)
     if total_work > max_work:
@@ -412,7 +421,8 @@ def run_workbench(csv_text: Optional[str], raw_blocks: Optional[List[Dict[str, A
         "max_cost_pct": float(cfg.capacity_grid.max_cost_bps / Decimal("100")),
     }
     return 200, {"summary": summary, "curves": curves, "capacity": capacity, "ledger": ledger,
-                 "replay": {"csv": used_csv, "blocks": used_blocks}, "warnings": warnings, "evaluation": evaluation}
+                 "replay": {"csv": used_csv, "blocks": used_blocks}, "warnings": warnings, "evaluation": evaluation,
+                 "block_trace": plan.trace, "data_trace": data_trace}
 
 
 def read_replay_file(path: str) -> Tuple[Optional[str], List[Dict[str, Any]]]:
@@ -491,7 +501,7 @@ class CowHandler(BaseHTTPRequestHandler):
             self.close_connection = True
             return None, (400, "请求体长度不足")
         try: data = json.loads(raw.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError): return None, (400, "请求体不是合法的 UTF-8 JSON")
+        except (ValueError, RecursionError): return None, (400, "请求体不是有效的 UTF-8 JSON")
         return (data, None) if isinstance(data, dict) else (None, (400, "JSON 根节点必须为对象"))
 
     def do_GET(self) -> None:
@@ -501,6 +511,10 @@ class CowHandler(BaseHTTPRequestHandler):
             self._send(200, INDEX_PATH.read_bytes(), "text/html; charset=utf-8")
         elif p in ("/api/sample", "/sample.csv"):
             self._send(200, load_sample_csv().encode("utf-8"), "text/csv; charset=utf-8")
+        elif p == "/api/catalog":
+            self._json(200, block_library.catalog_response())
+        elif p == "/block-library.js":
+            self._send(200, (BASE_DIR / "block-library.js").read_bytes(), "text/javascript; charset=utf-8")
         else: self._json(404, {"error": f"未找到路径: {p}"})
 
     def do_POST(self) -> None:
@@ -515,7 +529,14 @@ class CowHandler(BaseHTTPRequestHandler):
             elif p == "/api/parse":
                 if not isinstance(data.get("text", ""), str): self._json(400, {"error": "text 必须为字符串"}); return
                 self._json(200, parse_nl_text(data.get("text", "")))
+            elif p == "/api/block-pack":
+                self._json(200, {"blocks": block_library.validate_pack(data)})
+            elif p == "/api/validate-workspace":
+                block_library.expand_workspace(data.get("blocks"))
+                self._json(200, {"valid": True})
             else: self._json(404, {"error": f"未找到路径: {p}"})
+        except ValueError as exc:
+            self._json(400, {"error": str(exc)})
         except Exception:
             self._json(500, {"error": "服务器内部计算异常"})
 
@@ -523,6 +544,7 @@ class CowHandler(BaseHTTPRequestHandler):
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="小牛量化积木 — 组合容量与退出压力测试工作台")
     ap.add_argument("--host", default="127.0.0.1"); ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--open", action="store_true", help="服务启动后打开本机默认浏览器")
     input_arg = ap.add_mutually_exclusive_group()
     input_arg.add_argument("--demo", action="store_true")
     input_arg.add_argument("--input", help="持仓 CSV 路径")
@@ -551,7 +573,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.host not in LOOPBACK_HOSTS:
         print(f"安全限制：仅允许绑定回环地址，拒绝 {args.host}", file=sys.stderr); return 2
     srv = BoundedThreadingHTTPServer((args.host, args.port), CowHandler)
-    print(f"小牛量化积木服务已启动: http://{args.host}:{args.port}/")
+    url = f"http://{args.host}:{srv.server_port}/"
+    print(f"小牛量化积木服务已启动: {url}", flush=True)
+    if args.open:
+        threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
     finally: srv.server_close()
