@@ -2265,6 +2265,9 @@ def search_capacity_grid(
         sc.scenario_id: [] for sc in config.scenarios
     }
     total_missing_data_cells = 0
+    comparable_grid_points = 0
+    closest_failed = None
+    closest_rank = None
 
     for scale in scales:
         scaled_h = scale_holdings(holdings, scale)
@@ -2276,6 +2279,8 @@ def search_capacity_grid(
 
         sc_evals: Dict[str, Dict[str, Any]] = {}
         all_passed = len(scaled_h) > 0 and actual_init_val > ZERO
+        comparable = all_passed
+        breaches: List[Dict[str, Any]] = []
 
         for sc in config.scenarios:
             if not scaled_h:
@@ -2294,6 +2299,18 @@ def search_capacity_grid(
                 )
                 s = res["summary"]
                 sc_passed = bool(s["passed"])
+                precise = s["_decimal"]
+                cost_bps = precise["cost_bps_vs_traded"]
+                if cost_bps is None:
+                    comparable = False
+                else:
+                    for metric, value, limit in (
+                        ("residual", precise["residual_pct"], grid_cfg.max_residual_pct),
+                        ("cost", cost_bps / PCT_DIVISOR, grid_cfg.max_cost_bps / PCT_DIVISOR),
+                    ):
+                        if value > limit:
+                            breaches.append({"scenario": sc.scenario_id, "metric": metric,
+                                             "actual_pct": value, "limit_pct": limit, "gap_pp": value - limit})
                 total_missing_data_cells += int(s["missing_data_events"])
                 sc_evals[sc.scenario_id] = {
                     "passed": sc_passed,
@@ -2307,6 +2324,22 @@ def search_capacity_grid(
             per_sc_pass[sc.scenario_id].append((scale, sc_passed, actual_init_val))
             if not sc_passed:
                 all_passed = False
+
+        if comparable:
+            comparable_grid_points += 1
+            if not all_passed and breaches:
+                rank = (len(breaches), sum(b["gap_pp"] for b in breaches), -scale)
+                if closest_rank is None or rank < closest_rank:
+                    closest_rank = rank
+                    closest_failed = {
+                        "multiplier": str(scale),
+                        "actual_initial_value": format_decimal_str(actual_init_val, 2),
+                        "breaches": [
+                            {"scenario": b["scenario"], "metric": b["metric"],
+                             **{key: format_decimal_str(b[key], 4) for key in ("actual_pct", "limit_pct", "gap_pp")}}
+                            for b in sorted(breaches, key=lambda item: -item["gap_pp"])
+                        ],
+                    }
 
         joint_pass_flags.append((scale, all_passed, actual_init_val))
         grid_rows.append({
@@ -2419,6 +2452,8 @@ def search_capacity_grid(
         "non_monotonic_transitions": non_monotonic_transitions,
         "missing_data_warning": missing_data_warning,
         "missing_data_total_events": total_missing_data_cells,
+        "closest_failed_grid": closest_failed if capacity_status == "ALL_FAILED" else None,
+        "comparable_grid_points": comparable_grid_points,
         "per_scenario": per_scenario_max,
         "grid_evaluations": grid_rows,
     }

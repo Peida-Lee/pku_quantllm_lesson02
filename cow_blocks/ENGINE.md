@@ -63,6 +63,7 @@
 - **缩放规则（`floor_share`）**：对每只股票 $\text{new\_total} = \lfloor \text{total} \cdot m \rfloor$，$\text{new\_sellable} = \lfloor \text{sellable} \cdot m \rfloor$，$\text{new\_locked} = \text{new\_total} - \text{new\_sellable}$。
 - **通过判定**：期末残仓占比 $\le \text{max\_residual\_pct}$，且存在成交且成交费用率（bps of `gross_traded_value`）$\le \text{max\_cost\_bps}$。
 - **状态码**：`NO_MARKET_DATA`（无行情）、`ALL_FAILED`（网格全败）、`HIT_UPPER_BOUND`（命中网格上限，真实容量可能更高）、`OK_FOUND`（网格内确定最大可行倍数）。
+- 如果全部网格都未达标，只比较在所有情景中均可计算成交费用率的网格。按超限项数从少到多排序，其次按超限总百分点从低到高，前两项相同选规模较大的网格。残仓差距按初始估值百分比计算，成本差距按毛成交额百分比计算，比较使用未舍入的计算值。报告列出选中网格的超限情景、实际百分比、阈值和百分点差距。零成交或零估值的网格不参与这项排序，原容量判定保持以全部情景联合通过为准。
 
 ## 6. 安全边界与资源限额
 

@@ -106,6 +106,14 @@ button{cursor:pointer;border:none;background:none}
 .strip-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .strip-title{font-size:13px;font-weight:900;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .strip-note{font-size:11px;font-weight:700;color:var(--muted)}
+.file-help{font-size:12px;color:var(--muted);margin:4px 0 0}
+.result-assumptions{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.result-warnings{margin:8px 0 0;padding:9px 12px 9px 28px;background:var(--amber-soft);color:#554017;border-radius:9px;font-size:12px}
+.capacity-detail{margin:8px 0 0;padding:8px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;font-size:12px}
+.capacity-detail p{margin:5px 0 0}
+.capacity-detail details{margin-top:5px}
+.capacity-detail summary{cursor:pointer}
+.capacity-detail ul{margin:4px 0 0;padding-inline-start:18px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .dot-v{background:var(--violet)}
 .dot-g{background:var(--green)}
@@ -421,7 +429,7 @@ tbody tr.row-active{background:#F0EEFF;font-weight:800}
       <button type="button" class="btn btn-soft" id="btnImportCsv">📄 导入 CSV</button>
       <button type="button" class="btn btn-soft" id="btnReset">↺ 恢复示例</button>
       <button type="button" class="btn btn-soft" id="btnSavePlan">💾 保存方案</button>
-      <button type="button" class="btn btn-soft" id="btnLoadPlan">📂 导入方案</button>
+      <button type="button" class="btn btn-soft" id="btnLoadPlan">📂 打开方案或结果</button>
       <input type="file" id="fileCsv" accept=".csv,text/csv" class="sr-only" aria-label="选择持仓CSV文件">
       <input type="file" id="filePlan" accept=".json,application/json" class="sr-only" aria-label="选择方案JSON文件">
     </div>
@@ -441,6 +449,7 @@ tbody tr.row-active{background:#F0EEFF;font-weight:800}
         <input id="aiInput" class="text-input" type="text" placeholder="试试说：把退出期限改成 6 天，参与率设成 12%">
         <button type="button" class="btn btn-violet" id="btnParse">✨ 解析草稿</button>
       </div>
+      <p class="file-help">这一步可填写退出天数和成交参与率。持仓数量在 CSV 中修改。</p>
       <div class="draft-box" id="draftBox" aria-live="polite">
         <div class="draft-meta" id="draftMeta"></div>
         <div style="display:flex;gap:6px">
@@ -462,6 +471,7 @@ tbody tr.row-active{background:#F0EEFF;font-weight:800}
       <div class="csv-row">
         <div class="csv-status" id="csvStatus">当前使用：内置合成持仓数据（可直接一键运行）</div>
       </div>
+      <p class="file-help"><a href="/sample.csv" download="xiaoniu-csv-template.csv">下载 CSV 模板</a> · 每行填写一只证券在一个交易日的持仓与参考成交量。</p>
       <pre class="csv-preview" id="csvPreview" aria-label="导入的 CSV 内容预览"></pre>
     </div>
   </section>
@@ -507,13 +517,14 @@ tbody tr.row-active{background:#F0EEFF;font-weight:800}
         <div class="alert-box" id="apiAlert" role="alert"></div>
 
         <div class="stale-banner" id="staleBanner" role="alert">
-          <span>⚠ 积木或 CSV 已修改，当前显示为旧运行快照并已锁定。请重新运行以防误用旧结果。</span>
-          <button type="button" class="btn btn-warn btn-sm" id="btnRerunInline">立即重新运行</button>
+          <span>积木或持仓已修改。下面保留上一次的结果，重新运行后可导出。</span>
+          <button type="button" class="btn btn-warn btn-sm" id="btnRerunInline">按新参数重跑</button>
         </div>
 
         <div class="empty-state" id="emptyState">
           <strong>还没有运行结果</strong>
-          <div>左侧可添加积木，中间可调节手数、天数、参与率与费用。点击上方“一键运行”查看容量判定、每日残仓曲线与逐日回款明细。</div>
+          <div>运行后可比较不同情景下的剩余持仓、费用和回款。</div>
+          <button type="button" class="btn btn-run btn-sm" id="btnRunInline">运行当前积木</button>
         </div>
 
         <div class="res-content" id="resContent" hidden>
@@ -521,6 +532,9 @@ tbody tr.row-active{background:#F0EEFF;font-weight:800}
 
           <div class="res-lockable">
             <div class="kpi-grid" id="kpiGrid"></div>
+            <p class="result-assumptions" id="resultAssumptions" hidden></p>
+            <ul class="result-warnings" id="resultWarnings" hidden aria-label="本次计算提示"></ul>
+            <div class="capacity-detail" id="capacityDetail" hidden></div>
           </div>
 
           <div class="res-lockable">
@@ -646,6 +660,7 @@ const state={
   csvName:"",
   csvPreviewOpen:false,
   pendingDraft:null,
+  fileSeq:0,
   running:false,
   runSeq:0,
   result:null,
@@ -690,9 +705,13 @@ const els={
   apiAlert:$("apiAlert"),
   staleBanner:$("staleBanner"),
   btnRerunInline:$("btnRerunInline"),
+  btnRunInline:$("btnRunInline"),
   emptyState:$("emptyState"),
   resContent:$("resContent"),
   kpiGrid:$("kpiGrid"),
+  resultAssumptions:$("resultAssumptions"),
+  resultWarnings:$("resultWarnings"),
+  capacityDetail:$("capacityDetail"),
   subMetrics:$("subMetrics"),
   curveTabs:$("curveTabs"),
   chartWrap:$("chartWrap"),
@@ -1486,6 +1505,8 @@ function syncStaleAndButtons(){
   els.resContent.classList.toggle("is-stale",stale);
   els.btnExportJson.disabled=!hasRes || stale || state.running;
   els.btnExportCsv.disabled=!hasRes || stale || state.running;
+  els.btnRunInline.disabled=state.running;
+  els.btnRerunInline.disabled=state.running;
 
   if(state.running){
     els.runStatus.className="status-bar running";
@@ -1501,13 +1522,14 @@ function syncStaleAndButtons(){
     els.runStatus.firstElementChild.textContent="运行完成：当前结果与工作台积木完全一致（有效快照）";
   }else{
     els.runStatus.className="status-bar";
-    els.runStatus.firstElementChild.textContent="待运行：默认积木已就绪，点击“一键运行”开始测算";
+    els.runStatus.firstElementChild.textContent="待运行：检查积木与持仓数据，点击“一键运行”开始测算";
   }
   els.runTimeText.textContent=state.resultTime ? `上次快照：${state.resultTime.toLocaleTimeString("zh-CN")}` : "";
 }
 
 /* API Run */
 async function runSimulation(){
+  if(state.running) return;
   const v=validateBlocks();
   renderWorkspace();
   if(!v.valid){
@@ -1654,6 +1676,23 @@ function renderResults(){
     els.kpiGrid.appendChild(card);
   }
 
+  const limits=data.evaluation;
+  const grid=Array.isArray(cap.grid)?cap.grid:[];
+  els.resultAssumptions.hidden=!limits;
+  if(limits){
+    const range=grid.length ? `。测试 ${grid.length} 个规模，从 ${grid[0].multiplier} 到 ${grid[grid.length-1].multiplier} 倍` : "";
+    els.resultAssumptions.textContent=`${limits.horizon_days} 个交易日，参与率上限 ${limits.max_participation_pct}%，残仓上限 ${limits.max_residual_pct}%，成本上限 ${limits.max_cost_pct}%${range}。需同时通过已添加的全部情景。`;
+  }
+  const warnings=Array.isArray(data.warnings)?data.warnings:[];
+  els.resultWarnings.textContent="";
+  els.resultWarnings.hidden=warnings.length===0;
+  for(const warning of warnings){
+    const item=document.createElement("li");
+    item.textContent=String(warning);
+    els.resultWarnings.appendChild(item);
+  }
+  renderCapacityDetail(cap);
+
   const summary=Array.isArray(data.summary)?data.summary:[];
   const activeRow=summary.find(r=>r.name===state.selectedScenario)||summary[0]||null;
   els.subMetrics.textContent="";
@@ -1679,6 +1718,43 @@ function renderResults(){
   renderExamples(data.examples);
   syncStaleAndButtons();
   requestAnimationFrame(drawCurveChart);
+}
+
+function renderCapacityDetail(capacity){
+  const panel=els.capacityDetail;
+  panel.textContent="";
+  panel.hidden=capacity.status!=="ALL_FAILED";
+  if(panel.hidden) return;
+  const candidate=capacity.closest_failed_grid;
+  if(!candidate){
+    const message=document.createElement("p");
+    message.textContent="没有一个网格能在全部情景中计算出有效成交费用率。可在情景汇总与成交明细中查看零成交或缺行情的原因。";
+    panel.appendChild(message);
+    return;
+  }
+  const describe=b=>{
+    const metric=b.metric==="residual"?"残仓率":"成交费用率";
+    const gap=Number(b.gap_pp);
+    const gapText=gap===0?"超出上限不足 0.00005 个百分点":`超出 ${gap} 个百分点`;
+    return `${scenarioLabel(b.scenario)}的${metric}为 ${Number(b.actual_pct)}%，上限 ${Number(b.limit_pct)}%，${gapText}。`;
+  };
+  const title=document.createElement("strong");
+  title.textContent=`最接近达标：${Number(candidate.multiplier)} 倍（${fmtCNY(candidate.actual_initial_value)}）`;
+  const firstGap=document.createElement("p");
+  firstGap.textContent=describe(candidate.breaches[0]);
+  const details=document.createElement("details");
+  const caption=document.createElement("summary");
+  caption.textContent=`查看全部 ${candidate.breaches.length} 项超限及比较规则`;
+  const list=document.createElement("ul");
+  for(const breach of candidate.breaches){
+    const item=document.createElement("li");
+    item.textContent=describe(breach);
+    list.appendChild(item);
+  }
+  const rule=document.createElement("p");
+  rule.textContent=`在 ${capacity.comparable_grid_points} 个全部情景均可计算费用率的网格里，先比较超限项数，再比较超限总百分点。同分时展示规模较大的网格。`;
+  details.append(caption,list,rule);
+  panel.append(title,firstGap,details);
 }
 
 function renderScenarioTabs(summary,curves){
@@ -1975,7 +2051,9 @@ function handleChartMove(e){
 
 /* AI Local Rule Parse (/api/parse) */
 async function parseAiDraft(){
+  if(els.btnParse.disabled) return;
   const text=els.aiInput.value.trim();
+  clearDraft();
   if(!text){
     showAlert(els.aiAlert,"请输入想调整的内容，例如“退出期限改成 5 天，参与率 15%”。",[]);
     return;
@@ -1998,6 +2076,7 @@ async function parseAiDraft(){
         errors:(data&&Array.isArray(data.errors))?data.errors.map(String):[]
       };
     }
+    if(els.aiInput.value.trim()!==text) return;
     const days=(data && typeof data.days==="number" && Number.isFinite(data.days))?data.days:undefined;
     const pct=(data && typeof data.pct==="number" && Number.isFinite(data.pct))?data.pct:undefined;
     if(days===undefined && pct===undefined){
@@ -2006,7 +2085,7 @@ async function parseAiDraft(){
       els.draftBox.classList.remove("show");
       return;
     }
-    state.pendingDraft={days,pct};
+    state.pendingDraft={days,pct,text};
     renderDraftBox();
     setMascot("idle","解析好草稿啦！请检查数值后点“确认应用”。");
   }catch(err){
@@ -2015,6 +2094,11 @@ async function parseAiDraft(){
     els.btnParse.disabled=false;
     els.btnParse.textContent="✨ 解析草稿";
   }
+}
+
+function clearDraft(){
+  state.pendingDraft=null;
+  els.draftBox.classList.remove("show");
 }
 
 function renderDraftBox(){
@@ -2044,7 +2128,7 @@ function renderDraftBox(){
 
 function applyDraft(){
   const d=state.pendingDraft;
-  if(!d) return;
+  if(!d || d.text!==els.aiInput.value.trim()) return;
   if(d.days!==undefined){
     let blk=state.blocks.find(b=>b.type==="horizon");
     if(!blk){blk=createBlock("horizon",{days:d.days});state.blocks.splice(1,0,blk);}
@@ -2055,8 +2139,7 @@ function applyDraft(){
     if(!blk){blk=createBlock("participation",{pct:d.pct});state.blocks.splice(2,0,blk);}
     else blk.fields.pct=d.pct;
   }
-  state.pendingDraft=null;
-  els.draftBox.classList.remove("show");
+  clearDraft();
   onInputsChanged("已按草稿更新积木参数，记得重新运行！");
 }
 
@@ -2085,7 +2168,7 @@ function exportResultJson(){
   if(!state.result || isStale()) return;
   const out={
     exportedAt:new Date().toISOString(),
-    input:{csv:state.csvText,blocks:serializeBlocks(state.blocks)},
+    input:state.result.replay || {csv:state.csvText,blocks:serializeBlocks(state.blocks)},
     result:state.result
   };
   downloadFile("xiaoniu-quant-result.json",JSON.stringify(out,null,2),"application/json;charset=utf-8");
@@ -2126,54 +2209,62 @@ function savePlanJson(){
   setMascot(isStale()?"stale":"idle","方案已保存为 JSON 文件！");
 }
 
-function importPlanFile(file){
-  const reader=new FileReader();
-  reader.onload=()=>{
+async function importPlanFile(file){
+  const fileSeq=++state.fileSeq;
     try{
-      const parsed=JSON.parse(String(reader.result||""));
-      const rawBlocks=Array.isArray(parsed)?parsed:(parsed && Array.isArray(parsed.blocks)?parsed.blocks:null);
+      const parsed=JSON.parse((await file.text()).replace(/^\uFEFF/,""));
+      if(fileSeq!==state.fileSeq) return;
+      const plan=parsed?.replay || parsed?.result?.replay || parsed?.input || parsed;
+      const rawBlocks=Array.isArray(plan)?plan:plan?.blocks;
       if(!rawBlocks || !rawBlocks.length) throw new Error("JSON 中未找到有效的 blocks 数组");
+      if(!Array.isArray(rawBlocks) || rawBlocks.length>24) throw new Error("方案最多可包含 24 块积木");
       const next=[];
       for(const item of rawBlocks){
-        if(!item || typeof item!=="object") continue;
+        if(!item || typeof item!=="object") throw new Error(`第 ${next.length+1} 块积木格式无效`);
         if(item.type==="scenario"){
           const nm=String(item.name||"base");
-          if(SCENARIO_META[nm]) next.push(createBlock("scenario",{name:nm}));
-        }else if(FIELD_SPECS[item.type]){
+          if(!Object.hasOwn(SCENARIO_META,nm)) throw new Error(`第 ${next.length+1} 块的情景不受支持`);
+          next.push(createBlock("scenario",{name:nm}));
+        }else if(Object.hasOwn(FIELD_SPECS,item.type)){
           const fields={};
           for(const sp of FIELD_SPECS[item.type]){
             fields[sp.key]=item[sp.key]!==undefined?item[sp.key]:"";
           }
           next.push(createBlock(item.type,fields));
+        }else{
+          throw new Error(`第 ${next.length+1} 块的积木类型不受支持`);
         }
       }
-      if(!next.length) throw new Error("未识别到受支持的积木类型");
+      if(plan.csv!==undefined && plan.csv!==null && (typeof plan.csv!=="string" || !plan.csv.trim())){
+        throw new Error("方案的持仓 CSV 内容无效");
+      }
       state.blocks=next;
-      if(parsed && typeof parsed.csv==="string"){
-        state.csvText=parsed.csv;
-        state.csvName=typeof parsed.csvName==="string"?parsed.csvName:"方案附带.csv";
-      }else if(parsed && parsed.csv===null){
+      if(typeof plan.csv==="string"){
+        state.csvText=plan.csv;
+        state.csvName=typeof plan.csvName==="string"?plan.csvName:"复算数据.csv";
+      }else if(plan.csv===null){
         state.csvText=null;
         state.csvName="";
       }
+      state.csvPreviewOpen=false;
+      clearDraft();
       renderCsvStatus();
       showAlert(els.apiAlert,"",[]);
-      onInputsChanged(`已导入方案（共 ${next.length} 块积木）`);
+      onInputsChanged(`已恢复 ${next.length} 块积木，点“一键运行”复算。`);
     }catch(err){
-      showAlert(els.apiAlert,"方案 JSON 导入失败："+(err.message||"格式错误"),[]);
-      setMascot("error","这个方案文件我读不懂，请检查 JSON 格式。");
+      if(fileSeq!==state.fileSeq) return;
+      showAlert(els.apiAlert,"无法打开 JSON："+(err.message||"格式错误"),[]);
+      setMascot("error","请使用工作台保存的方案或导出的结果文件。");
     }
-  };
-  reader.readAsText(file,"UTF-8");
 }
 
 function resetExample(){
+  state.fileSeq++;
   state.blocks=makeDefaultBlocks();
   state.csvText=null;
   state.csvName="";
   state.csvPreviewOpen=false;
-  state.pendingDraft=null;
-  els.draftBox.classList.remove("show");
+  clearDraft();
   showAlert(els.aiAlert,"",[]);
   showAlert(els.apiAlert,"",[]);
   renderCsvStatus();
@@ -2184,6 +2275,7 @@ function resetExample(){
 function bindEvents(){
   els.btnRun.addEventListener("click",runSimulation);
   els.btnRerunInline.addEventListener("click",runSimulation);
+  els.btnRunInline.addEventListener("click",runSimulation);
   els.btnReset.addEventListener("click",resetExample);
   els.btnSavePlan.addEventListener("click",savePlanJson);
   els.btnLoadPlan.addEventListener("click",()=>{els.filePlan.value="";els.filePlan.click();});
@@ -2193,23 +2285,31 @@ function bindEvents(){
   });
 
   els.btnImportCsv.addEventListener("click",()=>{els.fileCsv.value="";els.fileCsv.click();});
-  els.fileCsv.addEventListener("change",e=>{
+  els.fileCsv.addEventListener("change",async e=>{
     const f=e.target.files && e.target.files[0];
     if(!f) return;
-    const reader=new FileReader();
-    reader.onload=()=>{
-      state.csvText=String(reader.result||"");
+    const fileSeq=++state.fileSeq;
+    try{
+      if(f.size>2*1024*1024) throw new Error("CSV 文件须小于或等于 2 MB");
+      const csv=await f.text();
+      if(fileSeq!==state.fileSeq) return;
+      if(!csv.trim()) throw new Error("CSV 文件为空，请填写模板后重试");
+      state.csvText=csv;
       state.csvName=f.name;
+      state.csvPreviewOpen=false;
       renderCsvStatus();
+      showAlert(els.apiAlert,"",[]);
       onInputsChanged(`已导入 CSV“${f.name}”，点运行按新持仓测算！`);
-    };
-    reader.readAsText(f,"UTF-8");
+    }catch(err){
+      if(fileSeq===state.fileSeq) showAlert(els.apiAlert,"无法导入 CSV："+err.message,[]);
+    }
   });
   els.btnToggleCsvPreview.addEventListener("click",()=>{
     state.csvPreviewOpen=!state.csvPreviewOpen;
     renderCsvStatus();
   });
   els.btnClearCsv.addEventListener("click",()=>{
+    state.fileSeq++;
     state.csvText=null;
     state.csvName="";
     state.csvPreviewOpen=false;
@@ -2218,18 +2318,17 @@ function bindEvents(){
   });
 
   els.btnParse.addEventListener("click",parseAiDraft);
+  els.aiInput.addEventListener("input",clearDraft);
   els.aiInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();parseAiDraft();}});
   document.querySelectorAll(".chip[data-sample]").forEach(btn=>{
     btn.addEventListener("click",()=>{
+      clearDraft();
       els.aiInput.value=btn.dataset.sample||"";
       els.aiInput.focus();
     });
   });
   els.btnApplyDraft.addEventListener("click",applyDraft);
-  els.btnDiscardDraft.addEventListener("click",()=>{
-    state.pendingDraft=null;
-    els.draftBox.classList.remove("show");
-  });
+  els.btnDiscardDraft.addEventListener("click",clearDraft);
 
   els.btnExportJson.addEventListener("click",exportResultJson);
   els.btnExportCsv.addEventListener("click",exportResultCsv);

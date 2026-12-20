@@ -55,7 +55,6 @@ _EN_NUM = {
 _EN_W = "|".join([*_EN_NUM.keys(), "hundred", "point", "and"])
 _NUM_PAT = rf"(?:\d+(?:\.\d+)?|[零〇一二两三四五六七八九十百点]+|\b(?:{_EN_W})(?:[\s-]+(?:{_EN_W}))*\b)"
 _SIGNED_NUM_PAT = rf"(?:[-−]|负|minus\s+)?{_NUM_PAT}"
-_FALSE_TOKENS = {"0", "false", "f", "no", "n", "否", "禁止", "禁卖"}
 
 
 def load_sample_csv() -> str:
@@ -103,9 +102,19 @@ def parse_nl_text(text: str) -> Dict[str, Any]:
     """规则解析中英文天数与百分比（0 token，前端供用户确认）。"""
     clean = engine.sanitize_text(text, max_len=400)
     out: Dict[str, Any] = {}
-    mp = re.search(rf"百分之\s*({_SIGNED_NUM_PAT})|({_SIGNED_NUM_PAT})\s*(?:%|percent|pct\b)", clean, re.I)
-    if mp is None:
-        mp = re.search(rf"(?:参与率|participation)\s*[:：]?\s*({_SIGNED_NUM_PAT})", clean, re.I)
+    pct_pattern = rf"(?:百分之\s*({_SIGNED_NUM_PAT})|({_SIGNED_NUM_PAT})\s*(?:%|percent|pct\b))"
+    label = r"(?:成交参与率|参与率|participation(?:\s+rate)?)"
+    qualifier = r"(?:\s*(?:上限|不超过|最多|限制在|控制在|降到|设成|设置为|设为|为|≤|<=|[:：=]|cap|at\s+most|at|to|of))*\s*"
+    mp = re.search(rf"{label}{qualifier}{pct_pattern}", clean, re.I)
+    if mp is None and re.search(label, clean, re.I):
+        mp = re.search(rf"{label}{qualifier}({_SIGNED_NUM_PAT})(?!分之)", clean, re.I)
+    if mp is None and not re.search(label, clean, re.I):
+        percentages = list(re.finditer(pct_pattern, clean, re.I))
+        if len(percentages) == 1:
+            candidate = percentages[0]
+            clause = re.split(r"[,，;；、。]", clean[:candidate.start()])[-1]
+            if not re.search(r"持仓|残仓|费用|佣金|成本|positions?|residual|fees?|cost", clause, re.I):
+                mp = candidate
     if mp:
         v = _parse_num(next(g for g in mp.groups() if g))
         if v is not None and 0 < v <= 100:
@@ -246,7 +255,9 @@ def parse_unified_csv(csv_text: str, default_lot: int = 100) -> Tuple[Optional[L
         if didx_raw:
             try:
                 didx = engine.parse_int_strict(didx_raw, "day_index")
-                if didx < 1: errs.append(f"第 {ln} 行 day_index 必须 >= 1"); continue
+                if not 1 <= didx <= engine.MAX_HORIZON_DAYS * 4:
+                    errs.append(f"第 {ln} 行 day_index 必须在 1 至 {engine.MAX_HORIZON_DAYS * 4} 之间")
+                    continue
                 didx_seen.add(didx)
             except ValueError as e: errs.append(f"第 {ln} 行 {e}"); continue
         if not tdate and didx is None: errs.append(f"第 {ln} 行缺少 trade_date / day_index"); continue
@@ -296,10 +307,16 @@ def parse_unified_csv(csv_text: str, default_lot: int = 100) -> Tuple[Optional[L
             if len(errs) >= engine.MAX_REPORTED_ERRORS: break
             continue
         seen_pair[pair] = ln
-        if vol == "" and trad.lower() not in _FALSE_TOKENS: continue  # 留空行情 -> MISSING_MARKET_DATA
+        try:
+            tradable = engine.parse_bool_flag(trad, "tradable") if trad else True
+        except ValueError as exc:
+            errs.append(f"第 {ln} 行 {exc}")
+            if len(errs) >= engine.MAX_REPORTED_ERRORS: break
+            continue
+        if vol == "" and tradable: continue  # 留空行情 -> MISSING_MARKET_DATA
         m_cnt += 1
         mline_to_orig[m_cnt + 1] = ln
-        mw.writerow([rday, tdate or day_dates.get(rday, ""), sym, vol or "0", trad or "1", note])
+        mw.writerow([rday, tdate or didx_to_date.get(rday, ""), sym, vol or "0", int(tradable), note])
     if errs:
         return None, None, errs
 
@@ -316,8 +333,21 @@ def parse_unified_csv(csv_text: str, default_lot: int = 100) -> Tuple[Optional[L
     hline_to_orig: Dict[int, int] = {}
     for idx_h, (sym, m) in enumerate(meta.items(), start=2):
         hline_to_orig[idx_h] = meta_ln[sym]
-        hw.writerow([sym, m["name"] or sym, m["total_shares"], m["initial_sellable_shares"] or m["total_shares"],
+        sellable = m["initial_sellable_shares"]
+        if not sellable:
+            try:
+                total = engine.parse_int_strict(m["total_shares"], "total_shares")
+                locked = engine.parse_int_strict(m["locked_shares"] or "0", "locked_shares")
+                if not 0 <= locked <= total:
+                    raise ValueError(f"锁定股数 {locked} 须在 0 至总持仓 {total} 股之间")
+                sellable = total - locked
+            except ValueError as exc:
+                errs.append(f"第 {meta_ln[sym]} 行 {exc}")
+                continue
+        hw.writerow([sym, m["name"] or sym, m["total_shares"], sellable,
                      m["locked_shares"], m["unlock_day"], m["ref_price"], m["lot_size"] or str(default_lot)])
+    if errs:
+        return None, None, errs
     holdings, hi = engine.parse_holdings_csv(hbuf.getvalue(), sched)
     return (None, None, [_remap_issue_msg(i, hline_to_orig) for i in hi]) if (hi or holdings is None) else (holdings, sched, [])
 
@@ -327,7 +357,7 @@ def run_workbench(csv_text: Optional[str], raw_blocks: Optional[List[Dict[str, A
     if csv_text is not None and not isinstance(csv_text, str):
         msg = "csv 必须为字符串或 null"
         return 400, {"error": msg, "errors": [msg]}
-    used_csv = load_sample_csv() if (csv_text is None or not csv_text.strip()) else csv_text
+    used_csv = load_sample_csv() if csv_text is None else csv_text
     used_blocks = DEFAULT_BLOCKS if raw_blocks is None else raw_blocks
     adapted, lot, a_errs = adapt_blocks(used_blocks)
     if a_errs or adapted is None: return 400, {"error": a_errs[0], "errors": a_errs}
@@ -366,12 +396,37 @@ def run_workbench(csv_text: Optional[str], raw_blocks: Optional[List[Dict[str, A
         "status": cap["status"], "status_zh": cap["status_zh"],
         "multiplier": float(cap["joint_max_scale_multiplier"]) if cap["joint_max_scale_multiplier"] is not None else None,
         "value": float(cap["joint_actual_initial_value"]) if cap["joint_actual_initial_value"] is not None else None,
+        "closest_failed_grid": cap["closest_failed_grid"],
+        "comparable_grid_points": cap["comparable_grid_points"],
         "grid": [{"multiplier": float(g["scale_multiplier"]), "value": float(g["actual_initial_value"]),
                   "passed": bool(g["all_scenarios_passed"]), "scenarios": g["scenarios"]} for g in cap["grid_evaluations"]],
         "per_scenario": {k: {"status": v["status"], "multiplier": float(v["max_scale_multiplier"]) if v["max_scale_multiplier"] is not None else None,
                              "value": float(v["actual_initial_value"]) if v["actual_initial_value"] is not None else None} for k, v in cap["per_scenario"].items()},
     }
-    return 200, {"summary": summary, "curves": curves, "capacity": capacity, "ledger": ledger, "replay": {"csv": used_csv, "blocks": used_blocks}, "warnings": warnings}
+    evaluation = {
+        "horizon_days": cfg.horizon_days,
+        "covered_schedule_days": sum(day in sched.day_dates for day in range(1, cfg.horizon_days + 1)),
+        "missing_cells": len(missing_cells),
+        "max_participation_pct": float(cfg.max_participation_pct),
+        "max_residual_pct": float(cfg.capacity_grid.max_residual_pct),
+        "max_cost_pct": float(cfg.capacity_grid.max_cost_bps / Decimal("100")),
+    }
+    return 200, {"summary": summary, "curves": curves, "capacity": capacity, "ledger": ledger,
+                 "replay": {"csv": used_csv, "blocks": used_blocks}, "warnings": warnings, "evaluation": evaluation}
+
+
+def read_replay_file(path: str) -> Tuple[Optional[str], List[Dict[str, Any]]]:
+    """Read a saved plan or a result export with its captured inputs."""
+    document = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    if not isinstance(document, dict):
+        raise ValueError("复算文件必须包含持仓与积木方案")
+    result = document.get("result")
+    saved = document.get("replay") or (result.get("replay") if isinstance(result, dict) else None)
+    saved = saved or document.get("input") or document
+    csv_text, blocks = (saved.get("csv"), saved.get("blocks")) if isinstance(saved, dict) else (None, None)
+    if not isinstance(blocks, list) or "csv" not in saved or (csv_text is not None and not isinstance(csv_text, str)):
+        raise ValueError("复算文件缺少有效的 csv 和 blocks 字段")
+    return csv_text, blocks
 
 
 class BoundedThreadingHTTPServer(ThreadingHTTPServer):
@@ -468,16 +523,28 @@ class CowHandler(BaseHTTPRequestHandler):
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="小牛量化积木 — 组合容量与退出压力测试工作台")
     ap.add_argument("--host", default="127.0.0.1"); ap.add_argument("--port", type=int, default=8765)
-    ap.add_argument("--demo", action="store_true"); ap.add_argument("--input")
+    input_arg = ap.add_mutually_exclusive_group()
+    input_arg.add_argument("--demo", action="store_true")
+    input_arg.add_argument("--input", help="持仓 CSV 路径")
+    input_arg.add_argument("--replay", help="页面导出的方案或结果 JSON")
     ap.add_argument("--blocks"); ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
-    if args.demo or args.input:
-        csv_text = Path(args.input).read_text(encoding="utf-8") if args.input else load_sample_csv()
-        blocks = json.loads(Path(args.blocks).read_text(encoding="utf-8")) if args.blocks else None
+    if args.replay and args.blocks:
+        ap.error("--replay 已包含积木方案")
+    if args.demo or args.input or args.replay:
+        try:
+            if args.replay:
+                csv_text, blocks = read_replay_file(args.replay)
+            else:
+                csv_text = Path(args.input).read_text(encoding="utf-8-sig") if args.input else None
+                blocks = json.loads(Path(args.blocks).read_text(encoding="utf-8-sig")) if args.blocks else None
+        except (OSError, ValueError) as exc:
+            print(f"读取失败：{exc}", file=sys.stderr)
+            return 2
         code, res = run_workbench(csv_text, blocks)
         if args.json or code != 200:
             print(json.dumps(res, ensure_ascii=False, indent=2)); return 0 if code == 200 else 1
-        print(f"容量状态: {res['capacity']['status']} | 最大倍数: {res['capacity']['multiplier']}x | 估值: {res['capacity']['value']} 元")
+        print(res["capacity"]["status_zh"])
         for s in res["summary"]:
             print(f"- {s['name']:8s} | 初始={s['initial']:.2f} 残仓={s['residual']:.2f} 费用={s['cost']:.2f} 净回款={s['proceeds']:.2f} 进度={s['sold_pct']:.2f}% 清仓日={s['exit_day']} | {s['bottleneck']}")
         return 0

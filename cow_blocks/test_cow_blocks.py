@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import io
 import json
+import tempfile
 import threading
 import unittest
 from contextlib import redirect_stdout
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
+from pathlib import Path
 from urllib.request import Request, urlopen
 
 from cow_blocks import engine, server
@@ -150,6 +152,75 @@ class TestCowBlocksHandCalcAndValidation(unittest.TestCase):
         self.assertEqual(server.parse_nl_text("0%，0天"), {})
         self.assertEqual(server.parse_nl_text("150%，2.5天"), {})
         self.assertEqual(server.parse_nl_text("参与率：-5%，10天"), {"days": 10})
+        self.assertEqual(server.parse_nl_text("持仓缩减50%，参与率不超过5%"), {"pct": 5})
+        self.assertEqual(server.parse_nl_text("最大残仓2%，参与率百分之十二点五"), {"pct": 12.5})
+        self.assertEqual(server.parse_nl_text("最大残仓2%，十天内退出"), {"days": 10})
+
+    def test_relative_trading_days_and_inferred_sellable_inventory(self) -> None:
+        csv_text = (
+            "day_index,symbol,total_shares,locked_shares,unlock_day,ref_price,ref_volume,tradable\n"
+            "1,000001,100,30,2,10.00,500,1\n"
+            "2,000001,,,,,500,1\n"
+        )
+        holdings, schedule, errors = server.parse_unified_csv(csv_text)
+        self.assertFalse(errors)
+        self.assertEqual(holdings[0].initial_sellable_shares, 70)
+        self.assertEqual(holdings[0].locked_shares, 30)
+        self.assertEqual(holdings[0].unlock_day, 2)
+        self.assertEqual(schedule.day_dates, {1: "D01", 2: "D02"})
+        self.assertEqual(schedule.bars[1, "000001"].ref_volume, 500)
+
+        code, result = server.run_workbench(" \n", None)
+        self.assertEqual(code, 400)
+        self.assertIn("不能为空", result["error"])
+        invalid_status = csv_text.replace("500,1", ",typo", 1)
+        _, _, errors = server.parse_unified_csv(invalid_status)
+        self.assertTrue(any("第 2 行" in error and "tradable" in error for error in errors))
+
+        excessive_lock = csv_text.replace(",100,30,2,", ",100,120,2,")
+        code, result = server.run_workbench(excessive_lock, None)
+        self.assertEqual(code, 400)
+        self.assertIn("锁定股数 120", result["error"])
+        self.assertIn("总持仓 100 股", result["error"])
+
+    def test_replay_result_and_missing_coverage_report(self) -> None:
+        blocks = [dict(block) for block in server.DEFAULT_BLOCKS]
+        blocks[1]["days"] = 12
+        status, first = server.run_workbench(None, blocks)
+        self.assertEqual(status, 200)
+        self.assertEqual(first["evaluation"]["horizon_days"], 12)
+        self.assertEqual(first["evaluation"]["covered_schedule_days"], 8)
+        self.assertEqual(first["evaluation"]["missing_cells"], 17)
+        self.assertTrue(first["warnings"])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "result.json"
+            document = {"input": {"csv": None, "blocks": server.DEFAULT_BLOCKS}, "result": first}
+            path.write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
+            replay_input = server.read_replay_file(str(path))
+            self.assertEqual(server.run_workbench(*replay_input), (200, first))
+
+    def test_failed_grid_diagnoses_smallest_threshold_gap(self) -> None:
+        csv_text = "day_index,symbol,total_shares,ref_price,ref_volume\n1,000001,100,10.00,100\n"
+        blocks = [
+            {"type": "portfolio", "lot": 1, "max_residual_pct": 5, "max_cost_pct": 2},
+            {"type": "horizon", "days": 1, "grid_min_scale": "0.5", "grid_max_scale": "1", "grid_step_scale": "0.5"},
+            {"type": "participation", "pct": 10},
+            {"type": "fees", "commission_bps": 0, "min_fee": 5, "levy_bps": 0, "impact_bps": 0},
+            {"type": "scenario", "name": "base"},
+        ]
+        code, result = server.run_workbench(csv_text, blocks)
+        self.assertEqual(code, 200)
+        capacity = result["capacity"]
+        self.assertEqual(capacity["status"], "ALL_FAILED")
+        closest = capacity["closest_failed_grid"]
+        self.assertEqual(closest["multiplier"], "0.5")
+        self.assertEqual(closest["breaches"], [
+            {"scenario": "base", "metric": "residual", "actual_pct": "80.0000", "limit_pct": "5.0000", "gap_pp": "75.0000"},
+            {"scenario": "base", "metric": "cost", "actual_pct": "5.0000", "limit_pct": "2.0000", "gap_pp": "3.0000"},
+        ])
+        _, empty_market = server.run_workbench(csv_text.replace(",100\n", ",0\n"), blocks)
+        self.assertEqual(empty_market["capacity"]["status"], "ALL_FAILED")
+        self.assertIsNone(empty_market["capacity"]["closest_failed_grid"])
 
     def test_http_contract_security_and_cli_parity(self) -> None:
         srv = ThreadingHTTPServer(("127.0.0.1", 0), server.CowHandler)
