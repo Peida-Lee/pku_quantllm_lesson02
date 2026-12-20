@@ -173,3 +173,21 @@ class TestBlockLibrary(unittest.TestCase):
             finally:
                 http.shutdown()
                 thread.join()
+
+    def test_largest_grid_passes_even_when_smaller_scale_fails(self):
+        csv = "day_index,symbol,total_shares,ref_price,ref_volume\n1,000001,100,1.00,10000\n"
+        blocks = [
+            {"type": "portfolio", "lot": 1, "max_residual_pct": 0, "max_cost_pct": 1.5},
+            {"type": "horizon", "days": 1, "grid_min_scale": .5, "grid_max_scale": 1.1, "grid_step_scale": .5},
+            {"type": "participation", "pct": 10},
+            {"type": "fees", "commission_bps": 0, "min_fee": 1, "levy_bps": 0, "impact_bps": 0},
+            {"type": "scenario", "name": "base"},
+        ]
+        status, result = server.run_workbench(csv, blocks)
+        self.assertEqual(status, 200, result)
+        capacity = result["capacity"]
+        self.assertEqual([(point["multiplier"], point["passed"]) for point in capacity["grid"]],
+                         [(.5, False), (1.0, True)])
+        self.assertEqual(capacity["status"], "HIT_UPPER_BOUND")
+        self.assertEqual(capacity["multiplier"], 1.0)
+        self.assertIn("更大的规模尚待测试", capacity["status_zh"])

@@ -2418,8 +2418,8 @@ def search_capacity_grid(
         if joint_best[0] == scales[-1]:
             capacity_status = "HIT_UPPER_BOUND"
             status_zh = (
-                f"命中网格上限：最大可接受规模达到搜索上限 {joint_best[0]} 倍"
-                f"（实际初始估值 {format_decimal_str(joint_best[2], 2)} 元），真实容量可能更高"
+                f"最大测试规模 {joint_best[0]} 倍通过所有情景"
+                f"（该网格点的初始估值 {format_decimal_str(joint_best[2], 2)} 元），更大的规模尚待测试"
             )
         else:
             capacity_status = "OK_FOUND"

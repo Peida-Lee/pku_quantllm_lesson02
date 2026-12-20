@@ -622,7 +622,7 @@ tbody tr.row-active{background:#F0EEFF;font-weight:800}
                     <th>残仓(元)</th>
                     <th>总费用(元)</th>
                     <th>净回款(元)</th>
-                    <th>已卖出</th>
+                    <th>已卖出市值占比</th>
                     <th>退出日</th>
                   </tr>
                 </thead>
@@ -1719,7 +1719,7 @@ async function runSimulation(){
       setMascot("stale","运行期间积木已改动，当前结果已标记为旧快照，请重新运行！");
     }else{
       const capInfo=describeCapacityStatus(data.capacity&&data.capacity.status);
-      if(capInfo.code==="HIT_UPPER_BOUND") setMascot("pass","当前情景及网格范围内全部达标，实际容量可能高于网格上限！");
+      if(capInfo.code==="HIT_UPPER_BOUND") setMascot("pass","本次测试的最大规模通过了所有情景。可扩大网格继续测算。");
       else if(capInfo.kind==="pass") setMascot("pass","太棒啦！容量判定通过，来看看逐日残仓曲线吧！");
       else if(capInfo.kind==="warn") setMascot("warn","容量略显紧张，可以试试调长天数或提高参与率。");
       else setMascot("warn","当前情景及网格范围内未达标，快看看受阻场景的残仓明细！");
@@ -1746,13 +1746,13 @@ async function runSimulation(){
 
 const CAPACITY_STATUS_META={
   OK_FOUND:{
-    label:"找到容量上限",
+    label:"找到网格内最大通过规模",
     sub:"在当前情景及网格范围内测得最大可行规模",
     kind:"pass"
   },
   HIT_UPPER_BOUND:{
-    label:"达到网格上限",
-    sub:"在当前情景及网格范围内均达标，实际容量可能更高",
+    label:"最大测试规模达标",
+    sub:"最大网格点通过所有情景，更大的规模尚待测试",
     kind:"warn"
   },
   ALL_FAILED:{
@@ -1856,9 +1856,9 @@ function renderResults(){
     {k:`${scenarioLabel(activeRow.name)}·总费用`,v:fmtCNY(activeRow.cost)},
     {k:`${scenarioLabel(activeRow.name)}·期末残仓`,v:fmtCNY(activeRow.residual)},
     {k:`${scenarioLabel(activeRow.name)}·累计回款`,v:fmtCNY(activeRow.proceeds)},
-    {k:`已卖出 / 退出日`,v:`${fmtPct(activeRow.sold_pct)} · ${fmtExitDay(activeRow.exit_day)}`}
+    {k:"已卖出市值占比 / 退出日",v:`${fmtPct(activeRow.sold_pct)} · ${fmtExitDay(activeRow.exit_day)}`}
   ]:[
-    {k:"总费用",v:"--"},{k:"期末残仓",v:"--"},{k:"累计回款",v:"--"},{k:"已卖出 / 退出日",v:"--"}
+    {k:"总费用",v:"--"},{k:"期末残仓",v:"--"},{k:"累计回款",v:"--"},{k:"已卖出市值占比 / 退出日",v:"--"}
   ];
   for(const m of minis){
     const d=document.createElement("div");d.className="mini-stat";
